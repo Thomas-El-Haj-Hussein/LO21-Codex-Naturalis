@@ -72,6 +72,12 @@ void ScoreConditionWithPattern::AddElementToPattern(Utils::Domaine domaine, Util
             Ajouter un élément au pattern (pour se familiariser avec les maps)
             Bien penser avec l'itérator à utiliser it->first (key), et it->second (value)
     */
+    if(pattern.find(relativePosition) != pattern.end()){
+        pattern[relativePosition] = domaine;
+    }
+    else{
+        throw "Error";
+    }
 }
 
 QJsonObject ScoreCondition::toJson() const{
