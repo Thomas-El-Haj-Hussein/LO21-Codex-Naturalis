@@ -42,6 +42,9 @@ QJsonObject RessourceCard::toJson() const{
     QJsonObject json = Card::toJson();
     json["domaine"] = static_cast<int>(domaine);
     json["recto"] = getFace(0).toJson();
+    if(verso != nullptr){
+        json["verso"] = getFace(1).toJson();
+    }
     return json;
 }
 
@@ -62,6 +65,15 @@ RessourceCard RessourceCard::fromJson(const QJsonObject &json){
     }
     if (faceJson.isObject()) {
         card.recto = std::make_unique<Face>(Face::fromJson(faceJson.toObject()));
+    }
+
+    QJsonValue versoJson = json.value("verso");
+    if (!versoJson.isObject()) {
+        versoJson = json.value("face");
+    }
+
+    if (versoJson.isObject()) {
+        card.verso = std::make_unique<Face>(Face::fromJson(versoJson.toObject()));
     }
     
     return card;
@@ -168,6 +180,15 @@ Loader::CardDatabase::CardDatabase(){
         auto card = Json::JsonHandler::getInstance()->ReadCard(name, pathObjectives);
         objectiveCards.push_back(static_cast<Core::ObjectiveCard*>(card));
     }
+
+    const QString pathBases = "base";
+    const QDir directoryBase(QDir(Json::JsonHandler::GetAssetsDirectory())
+        .filePath(pathBases));
+    for (const QFileInfo& file : directoryBase.entryInfoList({"*.json"}, QDir::Files)) {
+        const QString name = file.completeBaseName();
+        auto card = Json::JsonHandler::getInstance()->ReadCard(name, pathBases);
+        baseCards.push_back(static_cast<Core::RessourceCard*>(card));
+    }
 }
 
 Loader::CardDatabase* Loader::CardDatabase::getInstance(){
@@ -189,6 +210,9 @@ vector<Core::Card*> Loader::CardDatabase::getCards(CardType ct) const {
     else if(ct == Utils::CardType::Goal){
         return vector<Core::Card*>(objectiveCards.begin(),objectiveCards.end());
     }
+    else if(ct == Utils::CardType::Base){
+        return vector<Core::Card*>(baseCards.begin(),baseCards.end());
+    }
     throw "Erreur";
 }
 
@@ -207,6 +231,10 @@ Core::Pile::Pile(CardType ct){
         else if(ct == Utils::CardType::Goal){
             const auto* objectiveCard = dynamic_cast<const ObjectiveCard*>(card);
             cards.push_back(std::make_unique<ObjectiveCard>(*objectiveCard));
+        }
+        else if(ct == Utils::CardType::Base){
+            const auto* resourceCard = dynamic_cast<const RessourceCard*>(card);
+            cards.push_back(std::make_unique<RessourceCard>(*resourceCard));
         }
         else{
             throw "Erreur";

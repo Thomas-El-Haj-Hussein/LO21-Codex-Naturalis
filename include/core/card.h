@@ -145,6 +145,7 @@ namespace Loader {
     */
     class CardDatabase {
         private:
+            vector<Core::RessourceCard*> baseCards;
             vector<Core::RessourceCard*> ressourceCards;
             vector<Core::GoldenCard*> goldenCards;
             vector<Core::ObjectiveCard*> objectiveCards;

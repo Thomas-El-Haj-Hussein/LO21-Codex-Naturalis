@@ -27,6 +27,12 @@ int main(int argc, char** argv){
     // Ajouts de coins
     f.AddSlot(Utils::SlotPosition::TopLeft,Utils::Ressource::Feather);
     f.AddSlot(Utils::SlotPosition::TopRight,Utils::Ressource::Empty);
+
+    Core::Face f2(0);
+
+    f2.AddSlot(Utils::SlotPosition::BottomLeft,Utils::Ressource::Champignon);
+    f2.AddSlot(Utils::SlotPosition::TopRight,Utils::Ressource::Animal);
+    f2.AddSlot(Utils::SlotPosition::TopLeft,Utils::Ressource::Champignon);
     
     Core::FaceWithCondition fSecond(3);
 
@@ -36,18 +42,18 @@ int main(int argc, char** argv){
     fSecond.ModifyScoreCondition<Core::ScoreConditionWithBorder>(Core::ScoreConditionWithBorder(2));
     fSecond.AddCondition(3,Utils::Ressource::Animal);
 
-    const QString name = "Frog";
+    const QString name = "S-Chicken";
     const QString nameSecond = "Bear";
     const QString nameObjective = "Determination";
 
-    Core::RessourceCard r(name,Utils::Domaine::Animal,f);
+    Core::RessourceCard r(name,Utils::Domaine::None,f,f2);
     Core::GoldenCard rg(nameSecond,Utils::Domaine::Animal,fSecond);
     Core::ObjectiveCard robj(nameObjective,Core::ScoreConditionWithObject(3,Utils::Ressource::Animal));
     
-    Json::JsonHandler::getInstance()->WriteCard(r,name, "ressources");
+    Json::JsonHandler::getInstance()->WriteCard(r,name, "base");
     Json::JsonHandler::getInstance()->WriteCard(rg,nameSecond, "doree");
     Json::JsonHandler::getInstance()->WriteCard(robj,nameObjective, "objectives");
-    auto c = Json::JsonHandler::getInstance()->ReadCard(name, "ressources");
+    auto c = Json::JsonHandler::getInstance()->ReadCard(name, "base");
     auto cSecond = Json::JsonHandler::getInstance()->ReadCard(nameSecond, "doree");
     auto cObjectif = Json::JsonHandler::getInstance()->ReadCard(nameObjective, "objectives");
 

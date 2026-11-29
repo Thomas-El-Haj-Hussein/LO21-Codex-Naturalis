@@ -18,7 +18,8 @@ namespace Utils {
         Champignon,
         Animal,
         Insecte,
-        Vegetal
+        Vegetal,
+        None
     };
 
     enum class Ressource {
