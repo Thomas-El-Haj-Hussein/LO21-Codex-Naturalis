@@ -35,5 +35,13 @@ namespace Core {
             Pile& golden;
         public:
             Shop(Pile& r,Pile& g) : ressources(r), golden(g) {};
+            /*
+                TO DO : Thessa
+                Les références de Piles permettent d'accéder aux deux piles qui sont sensé remplir les tableaux :
+                    cardsRessource
+                    cardsGolden
+                Il faut que le joueur passé en paramètre récupérer une carte qu'il choisi
+                Puis remettre une carte de la Pile associé (si il en reste dans la pile)
+            */
     };
 }
