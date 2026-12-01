@@ -1,0 +1,20 @@
+{
+    "domaine": 4,
+    "name": "S-Chicken",
+    "recto": {
+        "borders": {
+            "1": 6,
+            "2": 0
+        },
+        "score": 1
+    },
+    "type": "ressource",
+    "verso": {
+        "borders": {
+            "1": 1,
+            "2": 2,
+            "3": 1
+        },
+        "score": 0
+    }
+}
