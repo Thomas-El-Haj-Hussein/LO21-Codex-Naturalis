@@ -761,6 +761,7 @@ Tools::CardGenerator::CardGenerator(){
                                             } == std::set<int>{1, 2, 3, 4})){
                                    cout << "\n!! The back of a starter card must contain all kingdoms.";
                                 }
+                                
 
                             } while (!(set<int>{topleft_back,topright_back,bottomleft_back,bottomright_back
                                             } == std::set<int>{1, 2, 3, 4})); // verify that all the kingdoms are here
