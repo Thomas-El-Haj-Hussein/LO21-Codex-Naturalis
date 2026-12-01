@@ -8,6 +8,13 @@ namespace Core{
 
     class Board;
 
+
+    /* 
+        @class ScoreCondition
+        Class pour marquer des points de base
+        Son utilisation, via getScorePoints() pour récupérer simplement le score.
+        Poser la face revient à gagner les points affichés dessus
+    */
     class ScoreCondition{
         protected:
             unsigned int score;
@@ -32,6 +39,10 @@ namespace Core{
             }
     };
 
+    /*
+        Class dérivée (enfant) de ScoreCondition
+        Calcul le score selon un objet
+    */
     class ScoreConditionWithObject : public ScoreCondition {
         protected:
             Utils::Ressource obj;
@@ -47,6 +58,9 @@ namespace Core{
             }
     };
 
+    /*
+        Class derivée de ScoreConditionWithObject
+    */
     class ScoreConditionWithMultipleObject : public ScoreConditionWithObject {
         private:
             unsigned int number;
