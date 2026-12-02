@@ -20,7 +20,7 @@ namespace Control {
                     Vérifier que x + y % 2 == 0 (Sinon au niveau de la grille on serait sur une case impair, impossible de poser en case impair)
                     Vérifier que les voisins n'ont pas Empty dans les coins
             */
-            bool canPlaceCard(const Card& card, const Player& player=*currentPlayer);
+            bool canPlaceCard(const Card& card, const Player& player);
 
             /*
                 TO DO :

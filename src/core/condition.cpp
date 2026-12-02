@@ -1,5 +1,7 @@
 #include "condition.h"
 #include "board.h"
+#include <algorithm>
+#include <QJsonArray>
 
 using namespace Core;
 
@@ -22,6 +24,17 @@ unsigned int ScoreConditionWithMultipleObject::getScorePoints(Board& p){
     */
     unsigned int nbr = p.getRessourceCount(obj) / number;
     return score * nbr;
+}
+
+unsigned int ScoreConditionWithDifferentsObject::getScorePoints(Board& p){
+    if(objects.empty()){
+        return 0;
+    }
+    unsigned int total = objects[0].getScorePoints(p);
+    for(size_t i = 1; i < objects.size(); i++){
+        total = std::min(total, objects[i].getScorePoints(p));
+    }
+    return total;
 }
 
 unsigned int ScoreConditionWithPattern::getScorePoints(Board& p){
@@ -95,6 +108,9 @@ std::shared_ptr<ScoreCondition> ScoreCondition::fromJson(const QJsonObject &json
     if(json.contains("quantity")){
         return std::make_shared<ScoreConditionWithMultipleObject>(ScoreConditionWithMultipleObject::fromJson(json));
     }
+    if(json.contains("objects")){
+        return std::make_shared<ScoreConditionWithDifferentsObject>(ScoreConditionWithDifferentsObject::fromJson(json));
+    }
     if (json.contains("obj")) {
         return std::make_shared<ScoreConditionWithObject>(ScoreConditionWithObject::fromJson(json));
     }
@@ -119,6 +135,31 @@ ScoreConditionWithObject ScoreConditionWithObject::fromJson(const QJsonObject &j
         static_cast<Utils::Ressource>(json["obj"].toInt())
     );
 
+    return sc;
+}
+
+QJsonObject ScoreConditionWithDifferentsObject::toJson() const {
+    QJsonObject json = ScoreCondition::toJson();
+
+    QJsonArray objectsJson;
+    for(const ScoreConditionWithObject& o : objects){
+        objectsJson.append(o.toJson());
+    }
+    json["objects"] = objectsJson;
+    return json;
+}
+
+ScoreConditionWithDifferentsObject ScoreConditionWithDifferentsObject::fromJson(const QJsonObject &json){
+    std::vector<ScoreConditionWithObject> objs;
+    const QJsonArray objectsJson = json.value("objects").toArray();
+    for(const QJsonValue& v : objectsJson){
+        objs.push_back(ScoreConditionWithObject::fromJson(v.toObject()));
+    }
+
+    ScoreConditionWithDifferentsObject sc(
+        static_cast<unsigned int>(json["score"].toInt()),
+        objs
+    );
     return sc;
 }
 
