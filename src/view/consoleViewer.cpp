@@ -3,10 +3,24 @@
 #include <string>
 #include <vector>
 #include <cstdlib>
+#include <set>
+#include <map>
+#include <algorithm>
+#include <iomanip>
 
 using namespace View;
 
 namespace {
+    const Core::Face& visibleFace(const Core::RessourceCard& card) {
+    return const_cast<Core::RessourceCard&>(card).getVisibleFace();   // TODO : version const
+}
+
+// Coin d'une carte qui fait face à une case voisine, dans la direction (dx, dy) = ±1
+Utils::SlotPosition facingCorner(int dx, int dy) {
+    using Utils::SlotPosition;
+    if (dy > 0) return dx < 0 ? SlotPosition::TopLeft    : SlotPosition::TopRight;
+    return            dx < 0 ? SlotPosition::BottomLeft : SlotPosition::BottomRight;
+}
 
     std::string ressourceCode(Utils::Ressource r) {
         switch (r) {
@@ -26,14 +40,15 @@ namespace {
     std::string corner(const Core::Face& face, Utils::SlotPosition sp) {
         const auto& borders = face.getBorders();
         auto it = borders.find(sp);
-        if (it == borders.end()) return "  "; //sil nexiste pas
+        if (it == borders.end()) return "##";   //impossible de poser dessus
         return ressourceCode(it->second);
     }
 
 
     std::vector<std::string> cardLines(const Core::RessourceCard& card) {
         using Utils::SlotPosition;
-        const Core::Face& face = card.getFace(0);
+        const Core::Face& face =
+    const_cast<Core::RessourceCard&>(card).getVisibleFace();
 
         std::string name = card.getName().toStdString().substr(0, 11);
         name.resize(11, ' ');  // complète avec des espaces
@@ -48,6 +63,23 @@ namespace {
             + "       "
             + corner(face, SlotPosition::BottomRight) + "|");
         lines.push_back("+-----------+");
+        return lines;
+    }
+    std::string centered(const std::string& s, size_t width) {
+    if (s.size() >= width) return s.substr(0, width);
+    size_t left = (width - s.size()) / 2;
+    return std::string(left, ' ') + s + std::string(width - s.size() - left, ' ');
+}
+
+    // emplacement libre, avec sa position 
+    std::vector<std::string> slotLines(const Utils::Vector2i& pos) {
+        std::string label = "(" + std::to_string(pos.x) + "," + std::to_string(pos.y) + ")";
+        std::vector<std::string> lines;
+        lines.push_back("+ - - - - - +");
+        lines.push_back("|           |");
+        lines.push_back("|" + centered(label, 11) + "|");
+        lines.push_back("|           |");
+        lines.push_back("+ - - - - - +");
         return lines;
     }
 }
@@ -82,14 +114,27 @@ void ConsoleViewer::printCards(const std::vector<const Core::RessourceCard*>& ca
 void ConsoleViewer::printHand(const Core::Player& player) {
     const auto& hand = player.getHand();
 
-    std::cout << "Main de " << player.getName() << " :\n"; //ou numero du joueur?
+    std::cout << "Main de " << player.getName() << " :\n";
     if (hand.empty()) {
         std::cout << "  (vide)\n";
         return;
     }
-    for (size_t i = 0; i < hand.size(); i++) {
-        std::cout << "  [" << i + 1 << "] " << hand[i]->getName().toStdString() << "\n";
+
+    std::vector<const Core::RessourceCard*> cartes;
+    for (const Core::Card* c : hand) {
+        if (auto* r = dynamic_cast<const Core::RessourceCard*>(c))
+            cartes.push_back(r);
     }
+    printCards(cartes);
+
+    // numéros sous les cartes
+    for (size_t i = 0; i < cartes.size(); i++) {
+        std::string label = "[" + std::to_string(i + 1) + "]";
+        std::cout << std::string(5, ' ') << label
+                  << std::string(14 - 5 - label.size(), ' ');
+    }
+    std::cout << "\n";
+    std::cout << "Legende : Ve Vegetal | An Animal | Fo Fongique | In Insecte | Pl Plume | En Encrier | Ma Manuscrit | -- coin vide | ## pas de coin\n";
 }
 
 void ConsoleViewer::showScore(const Core::Player& player) {
@@ -97,7 +142,82 @@ void ConsoleViewer::showScore(const Core::Player& player) {
 }
 
 void ConsoleViewer::printBoard(const Core::Player& player) {
-    return; // TODO : afficher le plateau
+    using Utils::Vector2i;
+    // TODO : demander des  const de getBoard() et getCards()
+    const auto& cards = const_cast<Core::Player&>(player).getBoard().getCards();
+
+    std::cout << "=== Plateau de " << player.getName()
+              << " === Score : " << player.getScore()
+              << " | Cartes posees : " << cards.size() << "\n";
+
+    if (cards.empty()) {
+        std::cout << "  (plateau vide)\n";
+        return;
+    }
+
+        // Cases candidates : en diagonale d'une carte posée, encore vides
+    std::set<Vector2i> candidates;
+    for (const auto& kv : cards) {
+        for (int dx : {-1, 1})
+            for (int dy : {-1, 1}) {
+                Vector2i n{kv.first.x + dx, kv.first.y + dy};
+                if (cards.find(n) == cards.end())
+                    candidates.insert(n);
+            }
+    }
+
+    // Emplacements libres : le coin en face de chaque carte voisine doit exister
+    std::set<Vector2i> freeSlots;
+    for (const auto& n : candidates) {
+        bool ok = true;
+        for (int dx : {-1, 1})
+            for (int dy : {-1, 1}) {
+                auto it = cards.find(Vector2i{n.x + dx, n.y + dy});
+                if (it == cards.end()) continue;
+                const auto& borders = visibleFace(*it->second).getBorders();
+                if (borders.find(facingCorner(-dx, -dy)) == borders.end())
+                    ok = false;   // pas de coin en face : impossible de poser ici
+            }
+        if (ok) freeSlots.insert(n);
+    }
+
+    // Limites de la grille a afficher
+    int minX = cards.begin()->first.x, maxX = minX;
+    int minY = cards.begin()->first.y, maxY = minY;
+    auto extend = [&](const Vector2i& p) {
+        minX = std::min(minX, p.x); maxX = std::max(maxX, p.x);
+        minY = std::min(minY, p.y); maxY = std::max(maxY, p.y);
+    };
+    for (const auto& kv : cards) extend(kv.first);
+    for (const auto& p : freeSlots) extend(p);
+
+    // En-tete des colonnes
+    std::cout << "     ";
+    for (int x = minX; x <= maxX; x++)
+        std::cout << centered("x=" + std::to_string(x), 13) << " ";
+    std::cout << "\n";
+
+    // De y max (haut) a y min (bas)
+    for (int y = maxY; y >= minY; y--) {
+        std::vector<std::vector<std::string>> row;
+        for (int x = minX; x <= maxX; x++) {
+            Vector2i p{x, y};
+            auto it = cards.find(p);
+            if (it != cards.end())
+                row.push_back(cardLines(*it->second));
+            else if (freeSlots.count(p))
+                row.push_back(slotLines(p));
+            else
+                row.push_back(std::vector<std::string>(5, std::string(13, ' ')));
+        }
+        for (size_t line = 0; line < 5; line++) {
+            if (line == 2) std::cout << "y=" << std::setw(2) << y << " ";
+            else           std::cout << "     ";
+            for (const auto& cell : row) std::cout << cell[line] << " ";
+            std::cout << "\n";
+        }
+    }
+    std::cout << "Legende : Ve Vegetal | An Animal | Fo Fongique | In Insecte | Pl Plume | En Encrier | Ma Manuscrit | -- coin vide | ## pas de coin\n";
 }
 
 void ConsoleViewer::clearScreen() {
