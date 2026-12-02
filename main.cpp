@@ -50,10 +50,10 @@ int main(int argc, char** argv){
     Core::GoldenCard rg(nameSecond,Utils::Domaine::Animal,fSecond);
     Core::ObjectiveCard robj(nameObjective,Core::ScoreConditionWithObject(3,Utils::Ressource::Animal));
     
-    Json::JsonHandler::getInstance()->WriteCard(r,name, "base");
+    Json::JsonHandler::getInstance()->WriteCard(r,name, "starter");
     Json::JsonHandler::getInstance()->WriteCard(rg,nameSecond, "doree");
     Json::JsonHandler::getInstance()->WriteCard(robj,nameObjective, "objectives");
-    auto c = Json::JsonHandler::getInstance()->ReadCard(name, "base");
+    auto c = Json::JsonHandler::getInstance()->ReadCard(name, "starter");
     auto cSecond = Json::JsonHandler::getInstance()->ReadCard(nameSecond, "doree");
     auto cObjectif = Json::JsonHandler::getInstance()->ReadCard(nameObjective, "objectives");
 
