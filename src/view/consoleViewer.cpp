@@ -220,6 +220,28 @@ void ConsoleViewer::printBoard(const Core::Player& player) {
     std::cout << "Legende : Ve Vegetal | An Animal | Fo Fongique | In Insecte | Pl Plume | En Encrier | Ma Manuscrit | -- coin vide | ## pas de coin\n";
 }
 
+Control::Request ConsoleViewer::readRequest() {
+    std::cout << "> ";
+    std::string line;
+    if (!std::getline(std::cin, line)) {       // fin de l'entree ctrl d
+        Control::Request r;
+        r.type = Control::ActionType::Quit;
+        return r;
+    }
+    return Control::parseCommand(line);
+}
+
+void ConsoleViewer::printHelp() {
+    std::cout << "Commandes :\n"
+              << "  poser <n carte> <recto|verso> <x> <y>   ex : poser 2 verso -1 1\n"
+              << "  piocher <ressource|doree> [1|2]         ex : piocher ressource\n"
+              << "  main | plateau | score | aide | quitter\n";
+}
+
+void ConsoleViewer::printMessage(const std::string& msg) {
+    std::cout << msg << "\n";
+}
+
 void ConsoleViewer::clearScreen() {
 #ifdef __linux__
     system("clear");

@@ -2,6 +2,7 @@
 #include "card.h"
 #include "board.h"
 #include "player.h"
+#include "input.h"
 
 namespace View {
 
@@ -21,6 +22,9 @@ namespace View {
         void showScore(const Core::Player& player);           // Score d'un joueur
         void printCards(const std::vector<const Core::RessourceCard*>& cards);  // Cartes aff en ligne
         void clearScreen();
+        Control::Request readRequest();                // affiche "> " puis lit une ligne
+        void printHelp();                              // liste des commandes
+        void printMessage(const std::string& msg);     // message ou erreur
 
     private:
         ConsoleViewer() = default;
