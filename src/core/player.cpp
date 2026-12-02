@@ -1,21 +1,31 @@
 #include "player.h"
+#include <memory>
 
 using namespace Core;
 
-void Player::removeCardFromHand(const string& name){
+/**
+ * Retire et détruit l'unique carte de la main portant le nom demandé.
+ * Un nom absent ou présent plusieurs fois ne désigne pas une carte de façon fiable;
+ * dans ces cas, la main reste inchangée et la méthode retourne false.
+ */
+bool Player::removeCardFromHand(const string& name){
     auto toRemove = hand.end();
-    for(auto it = this->hand.begin(); it != hand.end(); it++){
-        if((*it)->getName().toStdString() == name){
+    for(auto it = hand.begin(); it != hand.end(); ++it){
+        if(*it != nullptr && (*it)->getName().toStdString() == name){
+            if(toRemove != hand.end()){
+                return false;
+            }
             toRemove = it;
         }
     }
-    if(toRemove != hand.end()){
-        delete *toRemove;
-        hand.erase(toRemove);
+
+    if(toRemove == hand.end()){
+        return false;
     }
-    else{
-        // throw "Error";
-    }
+
+    delete *toRemove;
+    hand.erase(toRemove);
+    return true;
 }
 
 void Player::setSecretObjective(ObjectiveCard& oc){
@@ -31,9 +41,52 @@ void Player::drawCardFromPile(Pile& p){
     addCardToHand(*card);
 }
 
-void Player::playCardToBoard(RessourceCard& c, Vector2i pos){
-    board.addCard(pos,*(c.clone()));
-    this->removeCardFromHand(c.getName().toStdString());
+/**
+ * Ajoute au plateau un clone de la carte de la main identifiée par le nom de c.
+ * La carte n'est retirée de la main qu'après vérification de l'insertion effective.
+ */
+bool Player::playCardToBoard(RessourceCard& c, Vector2i pos){
+    const string cardName = c.getName().toStdString();
+    auto selected = hand.end();
+
+    // Le nom est l'identifiant convenu; plusieurs correspondances rendent la sélection ambiguë.
+    for(auto it = hand.begin(); it != hand.end(); ++it){
+        if(*it != nullptr && (*it)->getName().toStdString() == cardName){
+            if(selected != hand.end()){
+                return false;
+            }
+            selected = it;
+        }
+    }
+
+    if(selected == hand.end()){
+        return false;
+    }
+
+    auto* selectedCard = dynamic_cast<RessourceCard*>(*selected);
+    if(selectedCard == nullptr){
+        return false;
+    }
+
+    auto& cards = board.getCards();
+    const auto occupiedPosition = cards.find(pos);
+    if(occupiedPosition != cards.end() && occupiedPosition->second != nullptr){
+        return false;
+    }
+
+    // Le pointeur reste possédé ici jusqu'à ce que le plateau confirme son insertion.
+    std::unique_ptr<RessourceCard> clonedCard(selectedCard->clone());
+    board.addCard(pos, *clonedCard);
+
+    const auto insertedCard = cards.find(pos);
+    if(insertedCard == cards.end() || insertedCard->second != clonedCard.get()){
+        return false;
+    }
+
+    clonedCard.release();
+    delete *selected;
+    hand.erase(selected);
+    return true;
 }
 
 bool Player::operator==(const Player& other){

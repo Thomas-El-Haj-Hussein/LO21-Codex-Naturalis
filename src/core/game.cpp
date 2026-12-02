@@ -30,16 +30,11 @@ void Game::givePoints(Player& p, int points){
 }
 
 void Game::nextTurn(){
-    for(auto it = players.begin(); it != players.end(); it++){
-        if((*it) == *playing){
-            it++;
-            if(it == players.end()){
-                playing = &*(players.begin());
-            }
-            else{
-                playing = &*it;
-            }
-            return;
-        }
+    // Sans joueur, il n'y a pas de tour à avancer.
+    if(players.empty()){
+        return;
     }
+
+    // L'indice reste stable même si l'ajout d'un joueur réalloue le vector.
+    playingIndex = (playingIndex + 1) % players.size();
 }

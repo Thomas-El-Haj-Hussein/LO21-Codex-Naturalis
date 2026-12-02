@@ -1,6 +1,195 @@
 #include "controller.h"
+#include <array>
+#include <cstddef>
+#include <cstdlib>
+#include <limits>
+#include <memory>
+#include <stdexcept>
 
-Control::Controller::Controller() : game(Game()){
-    // BOUCLE DU CONTROLLER
-    // EX : game.addPlayer(Player("Bea"));
+namespace {
+    struct NeighborCheck{
+        int xOffset;
+        int yOffset;
+        Utils::SlotPosition corner;
+    };
+
+    struct CoveredNeighbor{
+        Core::RessourceCard* card;
+        Utils::SlotPosition corner;
+    };
+
+    // Correspondance des positions diagonales avec le coin du voisin recouvert.
+    constexpr std::array<NeighborCheck, 4> neighborChecks{{
+        {-1, -1, Utils::SlotPosition::TopRight},
+        {1, 1, Utils::SlotPosition::BottomLeft},
+        {-1, 1, Utils::SlotPosition::BottomRight},
+        {1, -1, Utils::SlotPosition::TopLeft}
+    }};
+
+    // Ignore les coordonnées voisines qui sortent de la plage représentable par Vector2i.
+    bool getNeighborPosition(const Utils::Vector2i& position,
+                             const NeighborCheck& neighbor,
+                             Utils::Vector2i& neighborPosition){
+        const long long x = static_cast<long long>(position.x) + neighbor.xOffset;
+        const long long y = static_cast<long long>(position.y) + neighbor.yOffset;
+        if(x < std::numeric_limits<int>::min()
+            || x > std::numeric_limits<int>::max()
+            || y < std::numeric_limits<int>::min()
+            || y > std::numeric_limits<int>::max()){
+            return false;
+        }
+
+        neighborPosition = {static_cast<int>(x), static_cast<int>(y)};
+        return true;
+    }
+}
+
+Control::Controller::Controller(Core::Game& game)
+    : game(game), currentPhase(Phase::Playing){
+}
+
+bool Control::Controller::canPlaceCard(const Core::Card& card,
+                                       Core::Player& player,
+                                       const Utils::Vector2i& position){
+    // Seules les cartes de ressource, dont héritent les cartes dorées, peuvent être posées.
+    if(dynamic_cast<const Core::RessourceCard*>(&card) == nullptr){
+        return false;
+    }
+
+    // La parité utilise les valeurs absolues conformément à la convention de la grille.
+    const long long distance = std::abs(static_cast<long long>(position.x))
+        + std::abs(static_cast<long long>(position.y));
+    if(distance % 2 != 0){
+        return false;
+    }
+
+    const auto& cards = player.getBoard().getCards();
+    const auto occupiedPosition = cards.find(position);
+    if(occupiedPosition != cards.end() && occupiedPosition->second != nullptr){
+        return false;
+    }
+
+    bool hasNeighbor = false;
+    for(const NeighborCheck& neighbor : neighborChecks){
+        Utils::Vector2i neighborPosition{};
+        if(!getNeighborPosition(position, neighbor, neighborPosition)){
+            continue;
+        }
+
+        const auto neighborIt = cards.find(neighborPosition);
+        if(neighborIt == cards.end() || neighborIt->second == nullptr){
+            continue;
+        }
+
+        hasNeighbor = true;
+        Core::Face& visibleFace = neighborIt->second->getVisibleFace();
+        const auto& borders = visibleFace.getBorders();
+        const auto cornerIt = borders.find(neighbor.corner);
+
+        // Un coin absent ou explicitement vide ne peut pas être recouvert.
+        if(cornerIt == borders.end() || cornerIt->second == Utils::Ressource::Empty){
+            return false;
+        }
+
+        // Le test sur une copie détecte un coin déjà offusqué sans modifier le plateau.
+        std::unique_ptr<Core::Face> faceCopy = visibleFace.clone();
+        if(!faceCopy->AddNeightboorCard(neighbor.corner)){
+            return false;
+        }
+    }
+
+    // Un voisin suffit, mais tous les voisins existants doivent avoir un coin disponible.
+    return hasNeighbor;
+}
+
+bool Control::Controller::placeCard(const Core::Card& card,
+                                    Core::Player& player,
+                                    const Utils::Vector2i& position){
+    if(currentPhase != Phase::Playing){
+        return false;
+    }
+
+    // L'adresse distingue le joueur actif des autres joueurs, même s'ils ont le même nom.
+    if(&player != &game.getCurrentPlayibgPlayer()){
+        return false;
+    }
+
+    if(dynamic_cast<const Core::RessourceCard*>(&card) == nullptr){
+        return false;
+    }
+
+    // Le nom est l'identifiant convenu; une correspondance multiple est ambiguë.
+    Core::RessourceCard* selectedCard = nullptr;
+    for(Core::Card* handCard : player.getHand()){
+        if(handCard == nullptr || handCard->getName() != card.getName()){
+            continue;
+        }
+
+        if(selectedCard != nullptr){
+            return false;
+        }
+
+        selectedCard = dynamic_cast<Core::RessourceCard*>(handCard);
+        if(selectedCard == nullptr){
+            return false;
+        }
+    }
+
+    if(selectedCard == nullptr){
+        return false;
+    }
+
+    // Les cartes dorées réutilisent leur condition de jouabilité du Model.
+    if(!selectedCard->getVisibleFace().isPlayable(player.getBoard())){
+        return false;
+    }
+
+    if(!canPlaceCard(*selectedCard, player, position)){
+        return false;
+    }
+
+    // Mémorise les voisins avant l'insertion; l'ajout dans la map ne déplace pas leurs cartes.
+    std::array<CoveredNeighbor, 4> coveredNeighbors{};
+    std::size_t coveredCount = 0;
+    auto& cards = player.getBoard().getCards();
+    for(const NeighborCheck& neighbor : neighborChecks){
+        Utils::Vector2i neighborPosition{};
+        if(!getNeighborPosition(position, neighbor, neighborPosition)){
+            continue;
+        }
+
+        const auto neighborIt = cards.find(neighborPosition);
+        if(neighborIt != cards.end() && neighborIt->second != nullptr){
+            coveredNeighbors[coveredCount++] = {neighborIt->second, neighbor.corner};
+        }
+    }
+
+    // Player retire la carte uniquement si l'insertion effective dans Board réussit.
+    if(!player.playCardToBoard(*selectedCard, position)){
+        return false;
+    }
+
+    // L'offuscation n'a lieu qu'après la pose réussie.
+    for(std::size_t i = 0; i < coveredCount; ++i){
+        if(!coveredNeighbors[i].card->getVisibleFace().AddNeightboorCard(coveredNeighbors[i].corner)){
+            throw std::logic_error("Un coin voisin validé n'a pas pu être offusqué après la pose.");
+        }
+    }
+
+    return true;
+}
+
+bool Control::Controller::giveNextPhase(){
+    // Vérifie qu'une partie active existe avant de modifier l'état de phase.
+    (void)game.getCurrentPlayibgPlayer();
+
+    if(currentPhase == Phase::Playing){
+        currentPhase = Phase::Drawing;
+        return false;
+    }
+
+    // La pioche est réalisée par l'appelant; cette transition termine ensuite le tour.
+    game.nextTurn();
+    currentPhase = Phase::Playing;
+    return true;
 }

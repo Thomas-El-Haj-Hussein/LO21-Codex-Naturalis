@@ -24,8 +24,23 @@ namespace Core {
             const vector<Card*>& getHand() const { return hand; }
             void addCardToHand(const Card& c) { hand.push_back(c.clone());}
             void drawCardFromPile(Pile& p);
-            void playCardToBoard(RessourceCard& c, Vector2i pos);
-            void removeCardFromHand(const string& name);
+            /**
+             * Pose sur le plateau la carte de la main identifiée par le nom de c.
+             * @param c Carte dont le nom identifie la carte sélectionnée.
+             * @param pos Position où la carte doit être ajoutée.
+             * @return true si l'insertion et le retrait de la main réussissent.
+             * @return false si la carte est absente ou ambiguë, ou si la position est occupée.
+             * @details En cas de succès, la carte est clonée sur le plateau puis retirée de la main.
+             */
+            bool playCardToBoard(RessourceCard& c, Vector2i pos);
+
+            /**
+             * Retire de la main l'unique carte identifiée par son nom.
+             * @param name Nom servant à identifier la carte.
+             * @return true si une carte correspondante a été retirée, false si elle est absente ou ambiguë.
+             * @details La carte retirée est détruite et son pointeur est supprimé de la main.
+             */
+            bool removeCardFromHand(const string& name);
             void setSecretObjective(ObjectiveCard& oc);
             ObjectiveCard& getSecretObjective(){return *secretObjective;}
             bool operator==(const Player& other);
