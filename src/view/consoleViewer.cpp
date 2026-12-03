@@ -7,59 +7,116 @@
 #include <map>
 #include <algorithm>
 #include <iomanip>
+#include <limits>
 #include "controller.h"
 
 using namespace View;
 
-int ConsolerInitializer::ConsolerInitializer::displayMainMenu(){
-    
-    int choice = 0;
-
-    do{
+int ConsolerInitializer::displayMainMenu(){
+    while(true){
         std::cout << "1. Commencer une partie (en cours d'implementation)" << std::endl;
         std::cout << "2. Commencer une partie contre l'ordinateur (pas implémenter)" << std::endl;
         std::cout << "3. Charger une partie (pas implémenter)" << std::endl;
         std::cout << "4. Quitter" << std::endl;
-        std::cin >> choice;
-    }while(choice < 1 && choice >4);
+        int choice = 0;
+        if(!(std::cin >> choice)){
+            if(std::cin.eof()){
+                return 0;
+            }
 
-    switch(choice){
-        case 1:
-            return 1;
-        case 2:
-            return 2;
-        case 3:
-            return 3;
-        case 4:
-            exit(0);
-            break;
-        default:
-            exit(0);
-            break;
-    }
-
-}
-
-ConsolerInitializer::ConsolerInitializer::ConsolerInitializer(){
-    int choice = displayMainMenu();
-    if(choice == 1){
-        int numberPlayer = 0;
-        Core::Game game;
-
-        do{
-            std::cout << "[Choix] Combiens de joueurs vont jouer (2-6) > ";
-            std::cin >> numberPlayer;
-        }while(numberPlayer < 2 && numberPlayer > 6);
-
-        for(int i=0; i<numberPlayer; i++){
-            std::string name;
-            std::cout << "Nom du " << (i+1) << "ème joueur > ";
-            std::cin >> name;
-
-            game.addPlayer(Core::Player(name));
+            std::cin.clear();
+            std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+            std::cout << "Saisie invalide. Choisissez une option entre 1 et 4.\n";
+            continue;
         }
 
-        Control::Controller controller(game);
+        if(choice >= 1 && choice <= 4){
+            return choice;
+        }
+
+        std::cout << "Choix invalide. Choisissez une option entre 1 et 4.\n";
+    }
+}
+
+void ConsolerInitializer::run(){
+    int choice = displayMainMenu();
+    if(choice == 0 || choice == 4){
+        return;
+    }
+
+    if(choice != 1){
+        ConsoleViewer::getInstance().printMessage("Cette option n'est pas encore implémentée.");
+        return;
+    }
+
+    Core::Game game;
+    int numberPlayer = 0;
+    while(true){
+        std::cout << "[Choix] Combien de joueurs vont jouer (2-6) > ";
+        if(!(std::cin >> numberPlayer)){
+            if(std::cin.eof()){
+                return;
+            }
+
+            std::cin.clear();
+            std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+            std::cout << "Saisie invalide. Entrez un nombre entre 2 et 6.\n";
+            continue;
+        }
+
+        if(numberPlayer >= 2 && numberPlayer <= 6){
+            break;
+        }
+
+        std::cout << "Le nombre de joueurs doit être compris entre 2 et 6.\n";
+    }
+
+    for(int i = 0; i < numberPlayer; ++i){
+        std::string name;
+        std::cout << "Nom du " << (i + 1) << "ème joueur > ";
+        if(!(std::cin >> name)){
+            return;
+        }
+
+        game.addPlayer(Core::Player(name));
+    }
+
+    // Les saisies formatées laissent le retour à la ligne à consommer avant getline().
+    std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+
+    Control::Controller controller(game);
+    (void)controller;
+
+    ConsoleViewer& viewer = ConsoleViewer::getInstance();
+    bool running = true;
+    while(running){
+        const Control::Request request = viewer.readRequest();
+        switch(request.type){
+            case Control::ActionType::Help:
+                viewer.printHelp();
+                break;
+            case Control::ActionType::ShowHand:
+                viewer.printHand(game.getCurrentPlayibgPlayer());
+                break;
+            case Control::ActionType::ShowBoard:
+                viewer.printBoard(game.getCurrentPlayibgPlayer());
+                break;
+            case Control::ActionType::ShowScore:
+                viewer.showScore(game.getCurrentPlayibgPlayer());
+                break;
+            case Control::ActionType::Quit:
+                running = false;
+                break;
+            case Control::ActionType::Invalid:
+                viewer.printMessage(request.error);
+                break;
+            case Control::ActionType::PlayCard:
+                viewer.printMessage("La commande 'poser' n'est pas encore implémentée.");
+                break;
+            case Control::ActionType::DrawCard:
+                viewer.printMessage("La commande 'piocher' n'est pas encore implémentée.");
+                break;
+        }
     }
 }
 

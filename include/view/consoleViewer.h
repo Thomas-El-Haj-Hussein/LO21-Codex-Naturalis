@@ -10,7 +10,13 @@ namespace View {
         private:
             int displayMainMenu();
         public:
-            ConsolerInitializer();
+            ConsolerInitializer() = default;
+
+            /**
+             * Initialise une partie console puis traite les commandes jusqu'à la fin de l'entrée
+             * ou jusqu'à ce que le joueur demande à quitter.
+             */
+            void run();
     };
 
     class ConsoleViewer {
