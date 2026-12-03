@@ -197,7 +197,10 @@ void ConsoleViewer::showScore(const Core::Player& player) {
 void ConsoleViewer::printBoard(const Core::Player& player) {
     using Utils::Vector2i;
     // TODO : demander des  const de getBoard() et getCards()
-    const auto& cards = const_cast<Core::Player&>(player).getBoard().getCards();
+    const auto& raw = const_cast<Core::Player&>(player).getBoard().getCards();
+    std::map<Vector2i, const Core::RessourceCard*> cards;
+    for (const auto& kv : raw)
+        if (kv.second) cards[kv.first] = kv.second;
 
     std::cout << "=== Plateau de " << player.getName()
               << " === Score : " << player.getScore()
