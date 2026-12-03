@@ -34,16 +34,7 @@ namespace Control {
              * /!\ Doit être implémenter
              * @param r 
              */
-            void inform(Request r) {
-                if(r.type == ActionType::Quit){
-                    std::cout << "Petit test avec l'action de type Quit\n";
-                    exit(0);
-                }
-                else{
-                    std::cout << "Commande envoyé, doit etre implementer\n";
-                }
-            }
-
+            void inform(Request r);
             /**
              * Vérifie les règles géométriques de pose sans modifier le joueur ni le plateau.
              * @param card Carte candidate, qui doit être une RessourceCard ou une classe dérivée.
