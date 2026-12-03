@@ -45,7 +45,7 @@ namespace {
 }
 
 Control::Controller::Controller(Core::Game& game)
-    : game(game), currentPhase(Phase::Playing){
+    : game(game), currentPhase(Phase::Playing), placementSucceeded(false){
 }
 
 bool Control::Controller::canPlaceCard(const Core::Card& card,
@@ -105,7 +105,7 @@ bool Control::Controller::canPlaceCard(const Core::Card& card,
 bool Control::Controller::placeCard(const Core::Card& card,
                                     Core::Player& player,
                                     const Utils::Vector2i& position){
-    if(currentPhase != Phase::Playing){
+    if(currentPhase != Phase::Playing || placementSucceeded){
         return false;
     }
 
@@ -139,8 +139,14 @@ bool Control::Controller::placeCard(const Core::Card& card,
         return false;
     }
 
-    // Les cartes dorées réutilisent leur condition de jouabilité du Model.
-    if(!selectedCard->getVisibleFace().isPlayable(player.getBoard())){
+    if(const auto* goldenCard = dynamic_cast<const Core::GoldenCard*>(selectedCard)){
+        // La condition d'une carte dorée est portée par son recto, quelle que soit son orientation.
+        std::unique_ptr<Core::Face> rectoCopy = goldenCard->getFace(0).clone();
+        if(!rectoCopy->isPlayable(player.getBoard())){
+            return false;
+        }
+    } else if(!selectedCard->getVisibleFace().isPlayable(player.getBoard())){
+        // Les autres cartes conservent la vérification de leur face actuellement visible.
         return false;
     }
 
@@ -176,20 +182,25 @@ bool Control::Controller::placeCard(const Core::Card& card,
         }
     }
 
+    // L'indicateur n'est activé qu'après l'insertion et l'offuscation de tous les coins concernés.
+    placementSucceeded = true;
     return true;
 }
 
-bool Control::Controller::giveNextPhase(){
+Control::Controller::PhaseTransitionResult Control::Controller::giveNextPhase(){
     // Vérifie qu'une partie active existe avant de modifier l'état de phase.
     (void)game.getCurrentPlayibgPlayer();
 
     if(currentPhase == Phase::Playing){
+        if(!placementSucceeded){
+            return PhaseTransitionResult::PlacementNotSucceeded;
+        }
+
         currentPhase = Phase::Drawing;
-        return false;
+        return PhaseTransitionResult::DrawingStarted;
     }
 
-    // La pioche est réalisée par l'appelant; cette transition termine ensuite le tour.
-    game.nextTurn();
-    currentPhase = Phase::Playing;
-    return true;
+    // Aucune API du Model ne permet au Controller de confirmer une vraie pioche.
+    // Le tour reste donc bloqué ici plutôt que d'avancer sur une pioche supposée.
+    return PhaseTransitionResult::DrawNotConfirmed;
 }

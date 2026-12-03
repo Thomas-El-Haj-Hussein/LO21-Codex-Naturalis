@@ -23,7 +23,15 @@ namespace Core {
             unsigned int getScore() const { return score; }
             const vector<Card*>& getHand() const { return hand; }
             void addCardToHand(const Card& c) { hand.push_back(c.clone());}
-            void drawCardFromPile(Pile& p);
+            /**
+             * Pioche la carte au sommet de la pile et l'ajoute une seule fois à la main.
+             * @param p Pile depuis laquelle la carte est piochée.
+             * @return true si la carte a été ajoutée à la main et retirée de la pile;
+             *         false si la pile est vide.
+             * @details La copie est ajoutée avant le retrait de la pile afin qu'une exception
+             *          pendant la copie ou l'ajout ne fasse pas perdre la carte source.
+             */
+            bool drawCardFromPile(Pile& p);
             /**
              * Pose sur le plateau la carte de la main identifiée par le nom de c.
              * @param c Carte dont le nom identifie la carte sélectionnée.
