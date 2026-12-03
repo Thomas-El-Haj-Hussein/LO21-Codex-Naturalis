@@ -1,4 +1,5 @@
 #pragma once
+#include <string>
 
 namespace Utils {
     /*! \struct Vector2i
@@ -12,6 +13,19 @@ namespace Utils {
         bool operator<(const Vector2i& other) const {
             return x < other.x || (x == other.x && y < other.y);
         }
+    };
+
+    enum class ActionType {
+        PlayCard,    // poser <n° carte> <x> <y>
+        PlayObjective, // utiliser <n°carte>, pensez à retirer tout autre card objective posséder
+        FlipCard,    // retourner <n° carte>
+        DrawCard,    // piocher <ressource|doree> [1|2]
+        ShowHand,    // main
+        ShowBoard,   // plateau
+        ShowScore,   // score
+        Help,        // aide
+        Quit,        // quitter
+        Invalid      // commande invalid
     };
 
     enum class Domaine {
@@ -46,5 +60,15 @@ namespace Utils {
         Ressource,
         Golden,
         Goal
+    };
+
+    struct Request {
+        ActionType type = ActionType::Invalid;
+        int cardIndex = 0;                                       // PlayCard : n° dans la main (à partir de 1)
+        bool rectoVisible = true;                                // PlayCard : face choisie
+        Vector2i position{0, 0};                          // PlayCard : position voulue
+        CardType drawFrom = Utils::CardType::Ressource;   // DrawCard : pile
+        int drawSlot = 0;                                        // DrawCard : 0 = pioche, 1 ou 2 = carte visible
+        std::string error;                                       // Invalid : message pour le joueur
     };
 }

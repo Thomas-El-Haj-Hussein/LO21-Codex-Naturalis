@@ -23,6 +23,7 @@ src/utils/json.cpp
 src/core/player.cpp
 src/core/condition.cpp
 src/core/game.cpp
-src/controls/controller.cpp)
+src/controls/controller.cpp
+src/controls/input.cpp)
 target_link_libraries(ProjectLO21-A26 PRIVATE Qt6::Widgets)
 

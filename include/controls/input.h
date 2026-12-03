@@ -3,29 +3,11 @@
 #include <sstream>
 #include <vector>
 #include "utils.h"
+#include "controller.h"
 
 namespace Control {
 
-    enum class ActionType {
-        PlayCard,    // poser <n° carte> <recto|verso> <x> <y>
-        DrawCard,    // piocher <ressource|doree> [1|2]
-        ShowHand,    // main
-        ShowBoard,   // plateau
-        ShowScore,   // score
-        Help,        // aide
-        Quit,        // quitter
-        Invalid      // commande invalid
-    };
-
-    struct Request {
-        ActionType type = ActionType::Invalid;
-        int cardIndex = 0;                                       // PlayCard : n° dans la main (à partir de 1)
-        bool rectoVisible = true;                                // PlayCard : face choisie
-        Utils::Vector2i position{0, 0};                          // PlayCard : position voulue
-        Utils::CardType drawFrom = Utils::CardType::Ressource;   // DrawCard : pile
-        int drawSlot = 0;                                        // DrawCard : 0 = pioche, 1 ou 2 = carte visible
-        std::string error;                                       // Invalid : message pour le joueur
-    };
+    using namespace Utils;
 
     // Transforme la ligne en Request
     inline Request parseCommand(const std::string& line) {
@@ -47,13 +29,10 @@ namespace Control {
             if (w.size() != 5) return invalid("Usage : poser <n° carte> <recto|verso> <x> <y>");
             try {
                 r.cardIndex = std::stoi(w[1]);
-                r.position = { std::stoi(w[3]), std::stoi(w[4]) };
+                r.position = { std::stoi(w[2]), std::stoi(w[3]) };
             } catch (...) {
                 return invalid("Le numero de carte et la position doivent etre des nombres.");
             }
-            if (w[2] == "recto")      r.rectoVisible = true;
-            else if (w[2] == "verso") r.rectoVisible = false;
-            else return invalid("La face doit etre 'recto' ou 'verso'.");
             r.type = ActionType::PlayCard;
         }
         else if (cmd == "piocher") {
@@ -76,4 +55,12 @@ namespace Control {
 
         return r;
     }
+
+    class ConsoleInput{
+        private:
+            Controller& controller;
+            bool inGame;
+        public:
+            ConsoleInput(Controller& ctrl);
+    };
 }

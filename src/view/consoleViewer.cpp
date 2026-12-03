@@ -85,39 +85,7 @@ void ConsolerInitializer::run(){
     std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
 
     Control::Controller controller(game);
-    (void)controller;
-
-    ConsoleViewer& viewer = ConsoleViewer::getInstance();
-    bool running = true;
-    while(running){
-        const Control::Request request = viewer.readRequest();
-        switch(request.type){
-            case Control::ActionType::Help:
-                viewer.printHelp();
-                break;
-            case Control::ActionType::ShowHand:
-                viewer.printHand(game.getCurrentPlayibgPlayer());
-                break;
-            case Control::ActionType::ShowBoard:
-                viewer.printBoard(game.getCurrentPlayibgPlayer());
-                break;
-            case Control::ActionType::ShowScore:
-                viewer.showScore(game.getCurrentPlayibgPlayer());
-                break;
-            case Control::ActionType::Quit:
-                running = false;
-                break;
-            case Control::ActionType::Invalid:
-                viewer.printMessage(request.error);
-                break;
-            case Control::ActionType::PlayCard:
-                viewer.printMessage("La commande 'poser' n'est pas encore implémentée.");
-                break;
-            case Control::ActionType::DrawCard:
-                viewer.printMessage("La commande 'piocher' n'est pas encore implémentée.");
-                break;
-        }
-    }
+    Control::ConsoleInput ci(controller);
 }
 
 namespace {
