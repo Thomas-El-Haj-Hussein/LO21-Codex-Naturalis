@@ -43,7 +43,23 @@ int ConsolerInitializer::ConsolerInitializer::displayMainMenu(){
 ConsolerInitializer::ConsolerInitializer::ConsolerInitializer(){
     int choice = displayMainMenu();
     if(choice == 1){
-        Control::Controller controller(Core::Game);
+        int numberPlayer = 0;
+        Core::Game game;
+
+        do{
+            std::cout << "[Choix] Combiens de joueurs vont jouer (2-6) > ";
+            std::cin >> numberPlayer;
+        }while(numberPlayer < 2 && numberPlayer > 6);
+
+        for(int i=0; i<numberPlayer; i++){
+            std::string name;
+            std::cout << "Nom du " << (i+1) << "ème joueur > ";
+            std::cin >> name;
+
+            game.addPlayer(Core::Player(name));
+        }
+
+        Control::Controller controller(game);
     }
 }
 
