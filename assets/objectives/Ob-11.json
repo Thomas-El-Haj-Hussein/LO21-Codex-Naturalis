@@ -1,7 +1,8 @@
 {
-    "name": "Illumination",
+    "name": "Ob-11",
     "objective": {
         "obj": 7,
+        "quantity": 2,
         "score": 2
     },
     "type": "objective"

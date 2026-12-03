@@ -1,10 +1,10 @@
 {
-    "name": "Resonnance",
+    "name": "Ob-2",
     "objective": {
         "pattern": {
             "0,0": 0,
-            "1,1": 1,
-            "2,2": 1
+            "1,1": 0,
+            "2,2": 0
         },
         "score": 2
     },

@@ -1,8 +1,9 @@
 {
-    "name": "Determination",
+    "name": "Ob-1",
     "objective": {
         "obj": 2,
-        "score": 3
+        "quantity": 3,
+        "score": 2
     },
     "type": "objective"
 }
