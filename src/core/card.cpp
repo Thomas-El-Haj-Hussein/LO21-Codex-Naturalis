@@ -2,6 +2,9 @@
 #include "json.h"
 #include <QDir>
 
+#include <algorithm>
+#include <random>
+
 using namespace Core;
 
 size_t Core::Card::amount = 0;
@@ -250,6 +253,11 @@ std::unique_ptr<Card> Pile::PickCard(){
 
 Card& Pile::ShowTopCard(){
     return *(cards.back()).get();
+}
+
+void Pile::shuffle(){
+    auto rng = std::default_random_engine {};
+    std::shuffle(std::begin(cards), std::end(cards), rng);
 }
 
 unsigned int Pile::getCount(){

@@ -130,6 +130,7 @@ namespace Core {
             Pile(CardType ct);
             std::unique_ptr<Card> PickCard();
             void removeCardByName(QString name);
+            void shuffle();
             Card& ShowTopCard();
             unsigned int getCount();
             bool isEmpty(){return getCount() == 0;}
