@@ -1,0 +1,23 @@
+{
+    "domaine": 0,
+    "name": "R-F-8",
+    "recto": {
+        "borders": {
+            "1": 1,
+            "2": 1,
+            "4": 0
+        },
+        "score": 0
+    },
+    "type": "ressource",
+    "verso": {
+        "borders": {
+            "0": 1,
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0
+        },
+        "score": 0
+    }
+}

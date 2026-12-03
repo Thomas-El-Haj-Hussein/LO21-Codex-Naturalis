@@ -1,0 +1,22 @@
+{
+    "domaine": 3,
+    "name": "R-P-6",
+    "recto": {
+        "borders": {
+            "2": 4,
+            "3": 0,
+            "4": 0
+        },
+        "score": 1
+    },
+    "type": "ressource",
+    "verso": {
+        "borders": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0
+        },
+        "score": 0
+    }
+}

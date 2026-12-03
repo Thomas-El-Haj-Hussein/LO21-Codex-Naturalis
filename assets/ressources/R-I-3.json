@@ -1,0 +1,23 @@
+{
+    "domaine": 2,
+    "name": "R-I-3",
+    "recto": {
+        "borders": {
+            "1": 3,
+            "2": 4,
+            "3": 5
+        },
+        "score": 0
+    },
+    "type": "ressource",
+    "verso": {
+        "borders": {
+            "0": 3,
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0
+        },
+        "score": 0
+    }
+}
