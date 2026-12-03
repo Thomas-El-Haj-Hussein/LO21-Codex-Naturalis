@@ -67,6 +67,7 @@ namespace Utils {
         int cardIndex = 0;                                       // PlayCard : n° dans la main (à partir de 1)
         bool rectoVisible = true;                                // PlayCard : face choisie
         Vector2i position{0, 0};                          // PlayCard : position voulue
+        bool hasPosition = false;                         // ShowBoard : true si un centre de vue est donne dans position
         CardType drawFrom = Utils::CardType::Ressource;   // DrawCard : pile
         int drawSlot = 0;                                        // DrawCard : 0 = pioche, 1 ou 2 = carte visible
         std::string error;                                       // Invalid : message pour le joueur

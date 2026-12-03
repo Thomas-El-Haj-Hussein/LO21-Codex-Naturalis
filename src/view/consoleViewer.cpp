@@ -219,7 +219,7 @@ void ConsoleViewer::showScore(const Core::Player& player) {
     std::cout << player.getName() << " : " << player.getScore() << " point(s)\n";
 }
 
-void ConsoleViewer::printBoard(const Core::Player& player) {
+void ConsoleViewer::printBoard(const Core::Player& player, const Utils::Vector2i* center) {
     using Utils::Vector2i;
     // TODO : demander des  const de getBoard() et getCards()
     const auto& raw = const_cast<Core::Player&>(player).getBoard().getCards();
@@ -272,6 +272,16 @@ void ConsoleViewer::printBoard(const Core::Player& player) {
     for (const auto& kv : cards) extend(kv.first);
     for (const auto& p : freeSlots) extend(p);
 
+    const int fullMinX = minX, fullMaxX = maxX, fullMinY = minY, fullMaxY = maxY;
+    constexpr int HALF = 2;
+    const bool tooWide = maxX - minX > 2 * HALF;
+    const bool tooTall = maxY - minY > 2 * HALF;
+    const bool cropped = center || tooWide || tooTall;
+    const Vector2i mid{(minX + maxX) / 2, (minY + maxY) / 2};
+    const Vector2i c = center ? *center : mid;
+    if (center || tooWide) { minX = c.x - HALF; maxX = c.x + HALF; }
+    if (center || tooTall) { minY = c.y - HALF; maxY = c.y + HALF; }
+
     // En-tete des colonnes
     std::cout << "     ";
     for (int x = minX; x <= maxX; x++)
@@ -298,6 +308,10 @@ void ConsoleViewer::printBoard(const Core::Player& player) {
             std::cout << "\n";
         }
     }
+    if (cropped)
+        std::cout << "Vue partielle : x=" << minX << ".." << maxX << ", y=" << minY << ".." << maxY
+                  << " (plateau : x=" << fullMinX << ".." << fullMaxX << ", y=" << fullMinY << ".." << fullMaxY
+                  << ") - 'plateau <x> <y>' pour deplacer la vue\n";
     std::cout << "Legende : Ve Vegetal | An Animal | Fo Fongique | In Insecte | Pl Plume | En Encrier | Ma Manuscrit | -- coin vide | ## pas de coin\n";
 }
 
@@ -316,7 +330,8 @@ void ConsoleViewer::printHelp() {
     std::cout << "Commandes :\n"
               << "  poser <n carte> <recto|verso> <x> <y>   ex : poser 2 verso -1 1\n"
               << "  piocher <ressource|doree> [1|2]         ex : piocher ressource\n"
-              << "  main | plateau | score | aide | quitter\n";
+              << "  plateau [<x> <y>]                       ex : plateau 2 0 (vue autour de x=2, y=0)\n"
+              << "  main | score | aide | quitter\n";
 }
 
 void ConsoleViewer::printMessage(const std::string& msg) {

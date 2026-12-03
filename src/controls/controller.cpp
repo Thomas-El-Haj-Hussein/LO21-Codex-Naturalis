@@ -5,6 +5,7 @@
 #include <limits>
 #include <memory>
 #include <stdexcept>
+#include "consoleViewer.h"
 
 namespace {
     struct NeighborCheck{
@@ -100,6 +101,39 @@ bool Control::Controller::canPlaceCard(const Core::Card& card,
 
     // Un voisin suffit, mais tous les voisins existants doivent avoir un coin disponible.
     return hasNeighbor;
+}
+
+void Control::Controller::inform(Request r){
+    View::ConsoleViewer& viewer = View::ConsoleViewer::getInstance();
+        switch(r.type){
+            case Control::ActionType::Help:
+                viewer.clearScreen();
+                viewer.printHelp();
+                break;
+            case Control::ActionType::ShowHand:
+                viewer.clearScreen();
+                viewer.printHand(game.getCurrentPlayibgPlayer());
+                break;
+            case Control::ActionType::ShowBoard:
+                viewer.clearScreen();
+                viewer.printBoard(game.getCurrentPlayibgPlayer());
+                break;
+            case Control::ActionType::ShowScore:
+                viewer.showScore(game.getCurrentPlayibgPlayer());
+                break;
+            case Control::ActionType::Quit:
+                exit(0);
+                break;
+            case Control::ActionType::Invalid:
+                viewer.printMessage(r.error);
+                break;
+            case Control::ActionType::PlayCard:
+                viewer.printMessage("La commande 'poser' n'est pas encore implémentée.");
+                break;
+            case Control::ActionType::DrawCard:
+                viewer.printMessage("La commande 'piocher' n'est pas encore implémentée.");
+                break;
+    }
 }
 
 bool Control::Controller::placeCard(const Core::Card& card,
