@@ -60,6 +60,7 @@ ConsolerInitializer::ConsolerInitializer::ConsolerInitializer(){
         }
 
         Control::Controller controller(game);
+        Control::ConsoleInput ci(controller);
     }
 }
 

@@ -2,6 +2,7 @@
 #include "utils.h"
 #include "player.h"
 #include "game.h"
+#include <iostream>
 
 namespace Control {
 
@@ -25,6 +26,23 @@ namespace Control {
              * @details La partie doit rester en vie pendant toute la durée du Controller.
              */
             explicit Controller(Game& game);
+            
+
+            /**
+             * @brief Reçoit un message d'input à traiter dans le Controller
+             * Se référer à Input parseCommand et la struct Request
+             * /!\ Doit être implémenter
+             * @param r 
+             */
+            void inform(Request r) {
+                if(r.type == ActionType::Quit){
+                    std::cout << "Petit test avec l'action de type Quit\n";
+                    exit(0);
+                }
+                else{
+                    std::cout << "Commande envoyé, doit etre implementer\n";
+                }
+            }
 
             /**
              * Vérifie les règles géométriques de pose sans modifier le joueur ni le plateau.
