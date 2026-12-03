@@ -21,7 +21,7 @@ int main(int argc, char** argv){
             return 0;
         }
         else if(string(argv[i]) == "-c" || string(argv[i]) == "--console"){
-            // TO DO, Gerer le jeu en Console
+            View::ConsolerInitializer();
             return 0;
         }
     }
