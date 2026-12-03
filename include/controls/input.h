@@ -28,7 +28,7 @@ namespace Control {
         if (cmd == "poser") {
             if (w.size() != 5) return invalid("Usage : poser <n° carte> <recto|verso> <x> <y>");
             try {
-                r.cardIndex = std::stoi(w[1]);
+                r.cardIndex = std::stoi(w[1]); //stoi convertit x et y en nombres
                 r.position = { std::stoi(w[2]), std::stoi(w[3]) };
             } catch (...) {
                 return invalid("Le numero de carte et la position doivent etre des nombres.");
@@ -47,6 +47,16 @@ namespace Control {
             r.type = ActionType::DrawCard;
         }
         else if (w.size() == 1 && cmd == "main")     r.type = ActionType::ShowHand;
+        else if (cmd == "plateau" && w.size() != 1) {
+            if (w.size() != 3) return invalid("Usage : plateau [<x> <y>]");
+            try {
+                r.position = { std::stoi(w[1]), std::stoi(w[2]) };
+            } catch (...) {
+                return invalid("La position doit etre deux nombres.");
+            }
+            r.hasPosition = true;
+            r.type = ActionType::ShowBoard;
+        }
         else if (w.size() == 1 && cmd == "plateau")  r.type = ActionType::ShowBoard;
         else if (w.size() == 1 && cmd == "score")    r.type = ActionType::ShowScore;
         else if (w.size() == 1 && cmd == "aide")     r.type = ActionType::Help;
