@@ -22,6 +22,8 @@ namespace Core {
             const string& getName() const { return name; }
             unsigned int getScore() const { return score; }
             const vector<Card*>& getHand() const { return hand; }
+            Card* getCardAtIndex(unsigned int index) const;
+            unsigned int getHandCount() const {return hand.size();}
             void addCardToHand(const Card& c) { hand.push_back(c.clone());}
             /**
              * Pioche la carte au sommet de la pile et l'ajoute une seule fois à la main.

@@ -51,6 +51,15 @@ bool Player::drawCardFromPile(Pile& p){
     return true;
 }
 
+Card* Player::getCardAtIndex(unsigned int index) const{
+    if(index < hand.size()){
+        return hand.at(index);
+    }
+    else{
+        return nullptr;
+    }
+}
+
 /**
  * Ajoute au plateau un clone de la carte de la main identifiée par le nom de c.
  * La carte n'est retirée de la main qu'après vérification de l'insertion effective.
