@@ -4,6 +4,7 @@
 #include <iostream>
 #include <cstdio>
 #include <sstream>
+#include <set>
 using namespace std;
 
 
@@ -43,8 +44,8 @@ Tools::CardGenerator::CardGenerator(){
                 // Ask for the type
                 cout << "\nWhat is the type of your card?";
                 cout << "\n1 | Gold";
-                cout << "\n2 | Objective (not fully implemented yet)";
-                cout << "\n3 | Resource";
+                cout << "\n2 | Objective";
+                cout << "\n3 | Resource/Starter";
                 cout << "\nType (in int) : ";
 
                 while (!(cin >> type) || type != 1 && type != 2 && type != 3){
@@ -289,8 +290,6 @@ Tools::CardGenerator::CardGenerator(){
                             front.ModifyScoreCondition<Core::ScoreConditionWithBorder>(score);
 
                         }
-
-                        // Il manque à faire en fonction du pattern
                         
                         // Requirements for the cards to be played
 
@@ -549,7 +548,19 @@ Tools::CardGenerator::CardGenerator(){
                             cout << "!! Invalid choice. Kingdom (in int) (Empty by default) : ";
                         }
 
+                        char starter = ' ';
+                        cout << "\nIs your card a Starter Card? Y/N : ";
+                        while (!(cin >> starter) || starter != 'Y' && starter != 'N' && starter != 'y' && starter != 'n'){
+                            // Invalid value
+                            cin.clear();
+                            cin.ignore(100000, '\n');
+                            starter = ' ';
+
+                            cout << "!! Invalid choice. Is your card a Starter Card? Y/N : ";
+                        }
+
                         // Ask for the corner, creation of the front part of the card
+                        int center = 0;
                         int topleft = 0;
                         int topright = 0;
                         int bottomleft = 0;
@@ -564,8 +575,24 @@ Tools::CardGenerator::CardGenerator(){
                         cout << "\n6 | Quill";
                         cout << "\n7 | Manuscript";
                         cout << "\n8 | Hidden (the corner is 'filled')";
+                        
+                        if (starter == 'Y' || starter == 'y'){
+                            cout << "\nFor the front of the card :";
+                            cout << "\nWhat is the resource at the Center of the card? Type here (in int) : ";
 
-                        cout << "\nReminder : for the resource card, at least one of the corner must have the same Ressource as the kingdom of the card.\n";
+                            while (!(cin >> center) || center != 1 && center != 2 && center != 3 && center != 4 && center != 5 && center != 6 && center != 7 && center != 8){
+                                // Invalid value
+                                cin.clear();
+                                cin.ignore(100000, '\n');
+                                topleft = 0;
+
+                                cout << "!! Invalid choice. Center : ";
+                            }
+                        }
+                        else{
+                            cout << "\nReminder : for the resource card, at least one of the corner must have the same Ressource as the kingdom of the card.\n";
+                        }
+
                         cout << "\nWhat is the resource at the TopLeft of the card? Type here (in int) : ";
 
                         while (!(cin >> topleft) || topleft != 0 && topleft != 1 && topleft != 2 && topleft != 3 && topleft != 4 && topleft != 5 && topleft != 6 && topleft != 7 && topleft != 8){
@@ -610,80 +637,157 @@ Tools::CardGenerator::CardGenerator(){
                             cout << "!! Invalid choice. BottomRight : ";
                         }
                         
-
-                        while (topleft != kingdom+1 && topright != kingdom+1 && bottomleft != kingdom+1 && bottomright != kingdom+1){
-                            cout << "!! No corner is the same type as the kingdom of the card. Try again.";
-                            topleft = 0;
-                            topright = 0;
-                            bottomleft = 0;
-                            bottomright = 0;
-
-                            cout << "\n0 | Empty";
-                            cout << "\n1 | Fungi";
-                            cout << "\n2 | Animal";
-                            cout << "\n3 | Insect";
-                            cout << "\n4 | Plant";
-                            cout << "\n5 | Inkwell";
-                            cout << "\n6 | Quill";
-                            cout << "\n7 | Manuscript";
-                            cout << "\n8 | Hidden (the corner is 'filled')";
-
-                            cout << "\nReminder : for the resource card, at least one of the corner must have the same Ressource as the kingdom of the card.\n";
-                            cout << "\nWhat is the resource at the TopLeft of the card? Type here (in int) : ";
-                            while (!(cin >> topleft) || topleft != 0 && topleft != 1 && topleft != 2 && topleft != 3 & topleft != 4 && topleft != 5 & topleft != 6 && topleft != 7 && topleft != 8){
-                                // Invalid value
-                                cin.clear();
-                                cin.ignore(100000, '\n');
+                        if (starter == 'N' || starter == 'n'){
+                            while (topleft != kingdom+1 && topright != kingdom+1 && bottomleft != kingdom+1 && bottomright != kingdom+1){
+                                cout << "!! No corner is the same type as the kingdom of the card. Try again.";
                                 topleft = 0;
-
-                                cout << "!! Invalid choice. TopLeft : ";
-                            }
-
-                            cout << "\nWhat is the resource at the TopRight of the card? Type here (in int) : ";
-
-                            while (!(cin >> topright) || topright != 0 && topright != 1 && topright != 2 && topright != 3 & topright != 4 && topright != 5 & topright != 6 && topright != 7 && topright != 8){
-                                // Invalid value
-                                cin.clear();
-                                cin.ignore(100000, '\n');
                                 topright = 0;
-
-                                cout << "!! Invalid choice. TopRight : ";
-                            }
-
-                            cout << "\nWhat is the resource at the BottomLeft of the card? Type here (in int) : ";
-
-                            while (!(cin >> bottomleft) || bottomleft != 0 && bottomleft != 1 && bottomleft != 2 && bottomleft != 3 & bottomleft != 4 && bottomleft != 5 & bottomleft != 6 && bottomleft != 7 && bottomleft != 8){
-                                // Invalid value
-                                cin.clear();
-                                cin.ignore(100000, '\n');
                                 bottomleft = 0;
-
-                                cout << "!! Invalid choice. BottomLeft : ";
-                            }
-
-                            cout << "\nWhat is the resource at the BottomRight of the card? Type here (in int) : ";
-
-                            while (!(cin >> bottomright) || bottomright != 0 && bottomright != 1 && bottomright != 2 && bottomright != 3 & bottomright != 4 && bottomright != 5 & bottomright != 6 && bottomright != 7 && bottomright != 8){
-                                // Invalid value
-                                cin.clear();
-                                cin.ignore(100000, '\n');
                                 bottomright = 0;
 
-                                cout << "!! Invalid choice. BottomRight : ";
+                                cout << "\n0 | Empty";
+                                cout << "\n1 | Fungi";
+                                cout << "\n2 | Animal";
+                                cout << "\n3 | Insect";
+                                cout << "\n4 | Plant";
+                                cout << "\n5 | Inkwell";
+                                cout << "\n6 | Quill";
+                                cout << "\n7 | Manuscript";
+                                cout << "\n8 | Hidden (the corner is 'filled')";
+
+                                cout << "\nReminder : for the resource card, at least one of the corner must have the same Ressource as the kingdom of the card.\n";
+                                cout << "\nWhat is the resource at the TopLeft of the card? Type here (in int) : ";
+                                while (!(cin >> topleft) || topleft != 0 && topleft != 1 && topleft != 2 && topleft != 3 & topleft != 4 && topleft != 5 & topleft != 6 && topleft != 7 && topleft != 8){
+                                    // Invalid value
+                                    cin.clear();
+                                    cin.ignore(100000, '\n');
+                                    topleft = 0;
+
+                                    cout << "!! Invalid choice. TopLeft : ";
+                                }
+
+                                cout << "\nWhat is the resource at the TopRight of the card? Type here (in int) : ";
+
+                                while (!(cin >> topright) || topright != 0 && topright != 1 && topright != 2 && topright != 3 & topright != 4 && topright != 5 & topright != 6 && topright != 7 && topright != 8){
+                                    // Invalid value
+                                    cin.clear();
+                                    cin.ignore(100000, '\n');
+                                    topright = 0;
+
+                                    cout << "!! Invalid choice. TopRight : ";
+                                }
+
+                                cout << "\nWhat is the resource at the BottomLeft of the card? Type here (in int) : ";
+
+                                while (!(cin >> bottomleft) || bottomleft != 0 && bottomleft != 1 && bottomleft != 2 && bottomleft != 3 & bottomleft != 4 && bottomleft != 5 & bottomleft != 6 && bottomleft != 7 && bottomleft != 8){
+                                    // Invalid value
+                                    cin.clear();
+                                    cin.ignore(100000, '\n');
+                                    bottomleft = 0;
+
+                                    cout << "!! Invalid choice. BottomLeft : ";
+                                }
+
+                                cout << "\nWhat is the resource at the BottomRight of the card? Type here (in int) : ";
+
+                                while (!(cin >> bottomright) || bottomright != 0 && bottomright != 1 && bottomright != 2 && bottomright != 3 & bottomright != 4 && bottomright != 5 & bottomright != 6 && bottomright != 7 && bottomright != 8){
+                                    // Invalid value
+                                    cin.clear();
+                                    cin.ignore(100000, '\n');
+                                    bottomright = 0;
+
+                                    cout << "!! Invalid choice. BottomRight : ";
+                                }
                             }
                         }
 
+                        Core::Face back;
+
+                        if (starter == 'Y' || starter == 'y'){ // Creating the back of the card
+                            int topleft_back = 0;
+                            int topright_back = 0;
+                            int bottomleft_back = 0;
+                            int bottomright_back = 0;
+
+                            do {
+
+                                cout << "\nFor the back of the card : ";
+                                cout << "\n1 | Fungi";
+                                cout << "\n2 | Animal";
+                                cout << "\n3 | Insect";
+                                cout << "\n4 | Plant";
+                                cout << "\nReminder : the back of a starter card must contain all kingdoms.";
+
+                                cout << "\nWhat is the kingdom at the TopLeft of the card? Type here (in int) : ";
+
+                                while (!(cin >> topleft_back) || topleft_back != 1 && topleft_back != 2 && topleft_back != 3 && topleft_back != 4){
+                                    // Invalid value
+                                    cin.clear();
+                                    cin.ignore(100000, '\n');
+                                    topleft_back = 0;
+                                    cout << "!! Invalid choice. TopLeft : ";
+                                }
+
+                                cout << "\nWhat is the kingdom at the TopRight of the card? Type here (in int) : ";
+
+                                while (!(cin >> topright_back) || topright_back != 1 && topright_back != 2 && topright_back != 3 && topright_back != 4){
+                                    // Invalid value
+                                    cin.clear();
+                                    cin.ignore(100000, '\n');
+                                    topright_back = 0;
+                                    cout << "!! Invalid choice. TopRight : ";
+                                }
+
+                                cout << "\nWhat is the kingdom at the BottomLeft of the card? Type here (in int) : ";
+
+                                while (!(cin >> bottomleft_back) || bottomleft_back != 1 && bottomleft_back != 2 && bottomleft_back != 3 && bottomleft_back != 4){
+                                    // Invalid value
+                                    cin.clear();
+                                    cin.ignore(100000, '\n');
+                                    bottomleft_back = 0;
+                                    cout << "!! Invalid choice. BottomLeft : ";
+                                }
+
+                                cout << "\nWhat is the kingdom at the BottomRight of the card? Type here (in int) : ";
+
+                                while (!(cin >> bottomright_back) || bottomright_back != 1 && bottomright_back != 2 && bottomright_back != 3 && bottomright_back != 4){
+                                    // Invalid value
+                                    cin.clear();
+                                    cin.ignore(100000, '\n');
+                                    bottomright_back = 0;
+                                    cout << "!! Invalid choice. BottomRight : ";
+                                }
+
+                                if (!(set<int>{topleft_back,topright_back,bottomleft_back,bottomright_back
+                                            } == std::set<int>{1, 2, 3, 4})){
+                                   cout << "\n!! The back of a starter card must contain all kingdoms.";
+                                }
+                                
+
+                            } while (!(set<int>{topleft_back,topright_back,bottomleft_back,bottomright_back
+                                            } == std::set<int>{1, 2, 3, 4})); // verify that all the kingdoms are here
+
+                            back.AddSlot(Utils::SlotPosition::TopRight,static_cast<Utils::Ressource>(topright_back));
+                            back.AddSlot(Utils::SlotPosition::TopLeft,static_cast<Utils::Ressource>(topleft_back));
+                            back.AddSlot(Utils::SlotPosition::BottomLeft,static_cast<Utils::Ressource>(bottomleft_back));
+                            back.AddSlot(Utils::SlotPosition::BottomRight,static_cast<Utils::Ressource>(bottomright_back));
+                            
+                        }
+
                         int score = 0;
-                        cout << "\nHow many points does the card give when played on the board? If it doesn't give points, leave 0.";
-                        cout << "\nNumber of points (in int) : ";
+                        if (starter == 'N' || starter == 'n'){
+                            cout << "\nHow many points does the card give when played on the board? If it doesn't give points, leave 0.";
+                            cout << "\nNumber of points (in int) : ";
 
-                        while (!(cin >> score) || score < 0){
-                            // Invalid value
-                            cin.clear();
-                            cin.ignore(100000, '\n');
-                            score = 0;
+                            while (!(cin >> score) || score < 0){
+                                // Invalid value
+                                cin.clear();
+                                cin.ignore(100000, '\n');
+                                score = 0;
 
-                            cout << "!! Invalid choice. Number of points (in int) : ";
+                                cout << "!! Invalid choice. Number of points (in int) : ";
+                            }
+                            
                         }
 
                         // Creating the front of the card
@@ -710,11 +814,24 @@ Tools::CardGenerator::CardGenerator(){
                             front.AddSlot(Utils::SlotPosition::BottomRight,static_cast<Utils::Ressource>(bottomright));
                         }
 
+                        if (starter == 'Y' || starter == 'y'){
+                            front.AddSlot(Utils::SlotPosition::Center,static_cast<Utils::Ressource>(center));
+                        }
+
                         // Create the card
-                        Core::RessourceCard new_card(QString::fromStdString(name),
-                                                    static_cast<Utils::Domaine>(kingdom),front);
-            
-                        Json::JsonHandler::getInstance()->WriteCard(new_card,QString::fromStdString(name), "ressources");
+
+                        if (starter == 'N' || starter == 'n'){
+                            Core::RessourceCard new_card(QString::fromStdString(name),
+                                                        static_cast<Utils::Domaine>(kingdom),front);
+                
+                            Json::JsonHandler::getInstance()->WriteCard(new_card,QString::fromStdString(name), "ressources");
+                        }
+                        else{
+                            Core::RessourceCard new_card(QString::fromStdString(name),
+                                                        static_cast<Utils::Domaine>(kingdom),front, back);
+                
+                            Json::JsonHandler::getInstance()->WriteCard(new_card,QString::fromStdString(name), "starter");
+                        }
 
                         cout << "\nCard "<<name<<" created successfully! Returning to menu...\n";
                         
@@ -722,9 +839,9 @@ Tools::CardGenerator::CardGenerator(){
                     }
                 }
 
-                break;
-            }
-            case 2:
+                break; 
+            }          
+            case 2:    
                 break;
             case 3:
                 cout << "Closing Card Generator Tool...\n";
@@ -732,4 +849,18 @@ Tools::CardGenerator::CardGenerator(){
         }
 
     } while (choice != 3);
+}
+
+void Tools::CardGenerator::showCardsFromPile(QString pile){
+    Loader::CardDatabase::getInstance();
+
+    for(auto c : Loader::CardDatabase::getInstance()->getCards(Utils::CardType::Ressource)){
+        auto* ressourceCard = dynamic_cast<Core::RessourceCard*>(c);
+        ressourceCard->SetupAutoVerso();
+        ressourceCard->Flip();
+        qInfo() << (int)ressourceCard->getDomaine() << " | " << "Nom : " << ressourceCard->getName();
+        qInfo() << "Nombre Ressource Animal : " << ressourceCard->getVisibleFace().getRessourceCount(Utils::Ressource::Animal);
+    }
+    
+    return;
 }

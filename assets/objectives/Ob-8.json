@@ -1,0 +1,12 @@
+{
+    "name": "Ob-8",
+    "objective": {
+        "pattern": {
+            "-1,-1": 1,
+            "-1,-3": 1,
+            "0,0": 0
+        },
+        "score": 3
+    },
+    "type": "objective"
+}

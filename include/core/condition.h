@@ -2,6 +2,7 @@
 #include <map>
 #include <memory>
 #include "utils.h"
+#include <vector>
 #include <QJsonObject>
 
 namespace Core{
@@ -55,6 +56,27 @@ namespace Core{
 
             std::shared_ptr<ScoreCondition> clone() const override {
                 return std::make_shared<ScoreConditionWithObject>(*this);
+            }
+    };
+
+    /*
+        La class derivée de ScoreCondition, elle utilise une composition avec un vecteur de ScoreConditionWithObject
+        Cela évite de réecrire beaucoup de code
+        Il faut lui passer une référence d'un vector créer préalablement
+    */
+
+    class ScoreConditionWithDifferentsObject : public ScoreCondition {
+        private:
+            std::vector<ScoreConditionWithObject> objects;
+        public:
+            ScoreConditionWithDifferentsObject(unsigned int s, std::vector<ScoreConditionWithObject>& objs) : ScoreCondition(s), objects(objs) {};
+            unsigned int getScorePoints(Board& p) override;
+
+            QJsonObject toJson() const override;
+            static ScoreConditionWithDifferentsObject fromJson(const QJsonObject &json);
+
+            std::shared_ptr<ScoreCondition> clone() const override {
+                return std::make_shared<ScoreConditionWithDifferentsObject>(*this);
             }
     };
 

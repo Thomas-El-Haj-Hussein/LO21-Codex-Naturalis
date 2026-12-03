@@ -1,0 +1,15 @@
+{
+    "domaine": 2,
+    "name": "G-I-0",
+    "recto": {
+        "borders": {
+            "1": 0,
+            "2": 7
+        },
+        "conditions": {
+            "3": 3
+        },
+        "score": 3
+    },
+    "type": "golden"
+}

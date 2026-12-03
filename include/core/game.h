@@ -4,6 +4,8 @@
 #include <string>
 #include "utils.h"
 #include <vector>
+#include <cstddef>
+#include <stdexcept>
 
 namespace Core {
 
@@ -15,13 +17,29 @@ namespace Core {
         Pile objectivePile;
         Shop shop;
         vector<Player> players;
-        Player* playing;
+        std::size_t playingIndex;
         public:
-            Game() : playing(nullptr), ressourcePile(Pile(CardType::Ressource)), goldenPile(Pile(CardType::Golden)), objectivePile(Pile(CardType::Goal)), shop(ressourcePile,goldenPile) {}
-            void addPlayer(const Player& p) {players.push_back(p);}
+            Game() : ressourcePile(Pile(CardType::Ressource)), goldenPile(Pile(CardType::Golden)), objectivePile(Pile(CardType::Goal)), shop(ressourcePile,goldenPile), playingIndex(0) {}
+
+            // Ajoute une copie du joueur; le premier joueur ajouté devient le joueur courant.
+            void addPlayer(const Player& p) {
+                players.push_back(p);
+                if(players.size() == 1){
+                    playingIndex = 0;
+                }
+            }
+
             Player& getPlayer(const string& name);
             Player& getPlayer(const Player& player);
-            Player& getCurrentPlayibgPlayer(){return *playing;}
+
+            // Retourne le joueur courant; signale explicitement qu'aucun joueur n'est présent.
+            Player& getCurrentPlayibgPlayer(){
+                if(players.empty()){
+                    throw std::logic_error("Aucun joueur n'a été ajouté à la partie.");
+                }
+                return players.at(playingIndex);
+            }
+
             void givePoints(Player& p, int points);
             void nextTurn();
         };

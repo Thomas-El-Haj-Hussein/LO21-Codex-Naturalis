@@ -1,0 +1,9 @@
+{
+    "name": "Ob-3",
+    "objective": {
+        "obj": 4,
+        "quantity": 3,
+        "score": 2
+    },
+    "type": "objective"
+}

@@ -181,7 +181,7 @@ Loader::CardDatabase::CardDatabase(){
         objectiveCards.push_back(static_cast<Core::ObjectiveCard*>(card));
     }
 
-    const QString pathBases = "base";
+    const QString pathBases = "starter";
     const QDir directoryBase(QDir(Json::JsonHandler::GetAssetsDirectory())
         .filePath(pathBases));
     for (const QFileInfo& file : directoryBase.entryInfoList({"*.json"}, QDir::Files)) {

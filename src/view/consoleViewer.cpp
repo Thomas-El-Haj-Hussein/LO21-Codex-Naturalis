@@ -7,8 +7,61 @@
 #include <map>
 #include <algorithm>
 #include <iomanip>
+#include "controller.h"
 
 using namespace View;
+
+int ConsolerInitializer::ConsolerInitializer::displayMainMenu(){
+    
+    int choice = 0;
+
+    do{
+        std::cout << "1. Commencer une partie (en cours d'implementation)" << std::endl;
+        std::cout << "2. Commencer une partie contre l'ordinateur (pas implémenter)" << std::endl;
+        std::cout << "3. Charger une partie (pas implémenter)" << std::endl;
+        std::cout << "4. Quitter" << std::endl;
+        std::cin >> choice;
+    }while(choice < 1 && choice >4);
+
+    switch(choice){
+        case 1:
+            return 1;
+        case 2:
+            return 2;
+        case 3:
+            return 3;
+        case 4:
+            exit(0);
+            break;
+        default:
+            exit(0);
+            break;
+    }
+
+}
+
+ConsolerInitializer::ConsolerInitializer::ConsolerInitializer(){
+    int choice = displayMainMenu();
+    if(choice == 1){
+        int numberPlayer = 0;
+        Core::Game game;
+
+        do{
+            std::cout << "[Choix] Combiens de joueurs vont jouer (2-6) > ";
+            std::cin >> numberPlayer;
+        }while(numberPlayer < 2 && numberPlayer > 6);
+
+        for(int i=0; i<numberPlayer; i++){
+            std::string name;
+            std::cout << "Nom du " << (i+1) << "ème joueur > ";
+            std::cin >> name;
+
+            game.addPlayer(Core::Player(name));
+        }
+
+        Control::Controller controller(game);
+    }
+}
 
 namespace {
     const Core::Face& visibleFace(const Core::RessourceCard& card) {

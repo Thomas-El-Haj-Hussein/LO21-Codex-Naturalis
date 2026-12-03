@@ -1,34 +1,57 @@
 #pragma once
+#include "utils.h"
 #include "player.h"
 #include "game.h"
 
 namespace Control {
 
     using namespace Core;
+    using Utils::Vector2i;
 
     class Controller{
         private:
-            Game game;
-            Player* currentPlayer;
+            enum class Phase{
+                Playing,
+                Drawing
+            };
+
+            Game& game;
+            Phase currentPhase;
+
         public:
-            Controller(); // Boucle while(inGame()) -> Attendre action, Valider ou Non action, passer le tour au prochain joueur
-            // vérifier les conditions d'arrêts de la partie -> etc...
+            /**
+             * Lie le Controller à une partie existante.
+             * @param game Partie dont le Controller orchestre les actions.
+             * @details La partie doit rester en vie pendant toute la durée du Controller.
+             */
+            explicit Controller(Game& game);
 
-            /*
-                TO DO :
-                    Valider la position d'une carte en regardant ses voisins (si il en a au moins 1)
-                    Vérifier que x + y % 2 == 0 (Sinon au niveau de la grille on serait sur une case impair, impossible de poser en case impair)
-                    Vérifier que les voisins n'ont pas Empty dans les coins
-            */
-            bool canPlaceCard(const Card& card, const Player& player=*currentPlayer);
+            /**
+             * Vérifie les règles géométriques de pose sans modifier le joueur ni le plateau.
+             * @param card Carte candidate, qui doit être une RessourceCard ou une classe dérivée.
+             * @param player Joueur dont le plateau est vérifié.
+             * @param position Position proposée sur le plateau.
+             * @return true si la position et tous les coins concernés autorisent la pose.
+             */
+            bool canPlaceCard(const Card& card, Player& player, const Vector2i& position);
 
-            /*
-                TO DO :
-                    Passe de poser une carte à -> piocher une carte
-                    Dans Utils créer une class enum Phase (Drawing, Playing)
+            /**
+             * Pose une carte de la main du joueur courant et offusque les coins voisins concernés.
+             * @param card Carte sélectionnée, identifiée dans la main par son nom.
+             * @param player Joueur qui demande la pose; il doit être le joueur actif de Game.
+             * @param position Position proposée sur le plateau.
+             * @return true si la pose et les mises à jour des coins sont effectuées; false sinon.
+             * @details La carte n'est retirée de la main qu'après validation et insertion réussie.
+             * @throws std::logic_error si Game ne contient aucun joueur courant.
+             */
+            bool placeCard(const Card& card, Player& player, const Vector2i& position);
 
-                    Renvoie true si on doit passer au prochain joueur !
-            */
+            /**
+             * Passe de la phase de pose à celle de pioche, puis au joueur suivant.
+             * @return false après le passage à la phase de pioche; true après le changement de joueur.
+             * @details À appeler après l'action de la phase; cette méthode ne pioche pas elle-même.
+             * @throws std::logic_error si Game ne contient aucun joueur courant.
+             */
             bool giveNextPhase();
     };
 }

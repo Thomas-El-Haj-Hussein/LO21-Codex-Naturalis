@@ -6,7 +6,6 @@ include_directories(${CMAKE_SOURCE_DIR}/include/core)
 include_directories(${CMAKE_SOURCE_DIR}/include/view)
 include_directories(${CMAKE_SOURCE_DIR}/include/tools)
 include_directories(${CMAKE_SOURCE_DIR}/include/controls)
-
 # Qt automatic processing settings
 set(CMAKE_AUTOMOC ON) # Enable automatic MOC for Qt
 set(CMAKE_AUTOUIC ON) # Enable automatic UIC for Qt
@@ -25,6 +24,5 @@ src/core/player.cpp
 src/core/condition.cpp
 src/core/game.cpp
 src/controls/controller.cpp)
-
 target_link_libraries(ProjectLO21-A26 PRIVATE Qt6::Widgets)
 
