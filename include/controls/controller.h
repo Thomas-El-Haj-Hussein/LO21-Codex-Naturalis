@@ -9,6 +9,20 @@ namespace Control {
     using namespace Core;
     using Utils::Vector2i;
 
+    /*
+        Enum class Phase :
+            Distribuer les cartes aux joueurs depuis les Piles
+            Rappel : 2 Cartes Objectives, 1 Carte Starter, 1 Carte Ressource, 1 Carte Dorure
+
+            1er TOUR -> Selectionne un objectif parmis deux qui devient ton objectif secret /!\ QUAND IL JOUE UN OBJECTIF (secret) l'autre doit être détruit !
+                     -> Ensuite OBLIGER DE POSER son Starter en (0,0)
+                     -> Flip peut être fait à n'importe quel moment, Flip <numéro carte> appelé au niveau de la carte la méthode Flip()
+                     -> Ensuite piocher (déroulement normal)
+            Quand tout le monde a fini son 1er tour,
+                    -> Phase Normal
+
+            Donc idéalement le Controller sait qui est le joueur courant, mais doit aussi savoir le numéro du Tour global
+    */
     class Controller{
         private:
             enum class Phase{

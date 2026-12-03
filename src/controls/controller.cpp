@@ -107,12 +107,15 @@ void Control::Controller::inform(Request r){
     View::ConsoleViewer& viewer = View::ConsoleViewer::getInstance();
         switch(r.type){
             case Control::ActionType::Help:
+                viewer.clearScreen();
                 viewer.printHelp();
                 break;
             case Control::ActionType::ShowHand:
+                viewer.clearScreen();
                 viewer.printHand(game.getCurrentPlayibgPlayer());
                 break;
             case Control::ActionType::ShowBoard:
+                viewer.clearScreen();
                 viewer.printBoard(game.getCurrentPlayibgPlayer());
                 break;
             case Control::ActionType::ShowScore:
