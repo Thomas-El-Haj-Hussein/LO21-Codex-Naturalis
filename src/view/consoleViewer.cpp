@@ -7,8 +7,45 @@
 #include <map>
 #include <algorithm>
 #include <iomanip>
+#include "controller.h"
 
 using namespace View;
+
+int ConsolerInitializer::ConsolerInitializer::displayMainMenu(){
+    
+    int choice = 0;
+
+    do{
+        std::cout << "1. Commencer une partie (en cours d'implementation)" << std::endl;
+        std::cout << "2. Commencer une partie contre l'ordinateur (pas implémenter)" << std::endl;
+        std::cout << "3. Charger une partie (pas implémenter)" << std::endl;
+        std::cout << "4. Quitter" << std::endl;
+        std::cin >> choice;
+    }while(choice < 1 && choice >4);
+
+    switch(choice){
+        case 1:
+            return 1;
+        case 2:
+            return 2;
+        case 3:
+            return 3;
+        case 4:
+            exit(0);
+            break;
+        default:
+            exit(0);
+            break;
+    }
+
+}
+
+ConsolerInitializer::ConsolerInitializer::ConsolerInitializer(){
+    int choice = displayMainMenu();
+    if(choice == 1){
+        Control::Controller controller(Core::Game);
+    }
+}
 
 namespace {
     const Core::Face& visibleFace(const Core::RessourceCard& card) {

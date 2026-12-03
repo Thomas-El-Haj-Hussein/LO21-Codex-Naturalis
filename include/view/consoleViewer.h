@@ -6,6 +6,13 @@
 
 namespace View {
 
+    class ConsolerInitializer {
+        private:
+            int displayMainMenu();
+        public:
+            ConsolerInitializer();
+    };
+
     class ConsoleViewer {
     public:
         static ConsoleViewer& getInstance() {
