@@ -29,8 +29,8 @@ namespace Core {
 
     class Shop {
         private:
-            RessourceCard* cardsRessource[2];
-            GoldenCard* cardsGolden[2];
+            vector<RessourceCard> cardsRessources;
+            vector<GoldenCard> cardsGolden;
             Pile& ressources;
             Pile& golden;
         public:

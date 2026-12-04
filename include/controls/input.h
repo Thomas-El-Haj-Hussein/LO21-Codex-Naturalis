@@ -26,7 +26,7 @@ namespace Control {
         const std::string& cmd = w[0];
 
         if (cmd == "poser") {
-            if (w.size() != 5) return invalid("Usage : poser <n° carte> <x> <y>");
+            if (w.size() != 4) return invalid("Usage : poser <n° carte> <x> <y>");
             try {
                 r.cardIndex = std::stoi(w[1]); //stoi convertit x et y en nombres
                 r.position = { std::stoi(w[2]), std::stoi(w[3]) };

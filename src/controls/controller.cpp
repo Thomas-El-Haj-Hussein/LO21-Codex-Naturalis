@@ -105,6 +105,7 @@ bool Control::Controller::canPlaceCard(const Core::Card& card,
 
 void Control::Controller::inform(Request r){
     View::ConsoleViewer& viewer = View::ConsoleViewer::getInstance();
+        Core::RessourceCard* _c = nullptr;
         switch(r.type){
             case Control::ActionType::Help:
                 viewer.clearScreen();
@@ -112,14 +113,14 @@ void Control::Controller::inform(Request r){
                 break;
             case Control::ActionType::ShowHand:
                 viewer.clearScreen();
-                viewer.printHand(game.getCurrentPlayibgPlayer());
+                viewer.printHand(game.getCurrentPlayingPlayer());
                 break;
             case Control::ActionType::ShowBoard:
                 viewer.clearScreen();
-                viewer.printBoard(game.getCurrentPlayibgPlayer());
+                viewer.printBoard(game.getCurrentPlayingPlayer());
                 break;
             case Control::ActionType::ShowScore:
-                viewer.showScore(game.getCurrentPlayibgPlayer());
+                viewer.showScore(game.getCurrentPlayingPlayer());
                 break;
             case Control::ActionType::Quit:
                 exit(0);
@@ -128,10 +129,17 @@ void Control::Controller::inform(Request r){
                 viewer.printMessage(r.error);
                 break;
             case Control::ActionType::PlayCard:
-                viewer.printMessage("La commande 'poser' n'est pas encore implémentée.");
+                _c = dynamic_cast<RessourceCard*>(game.getCurrentPlayingPlayer().getCardAtIndex(r.cardIndex));
+                if(_c){
+                    game.getCurrentPlayingPlayer().playCardToBoard(*_c, r.position);
+                }
+                viewer.printMessage("Aucune vérification, on peut tout cassé :)");
+                break;
+            case Control::ActionType::FlipCard:
                 break;
             case Control::ActionType::DrawCard:
-                viewer.printMessage("La commande 'piocher' n'est pas encore implémentée.");
+                game.getCurrentPlayingPlayer().drawCardFromPile(game.getPile(r.drawFrom));
+                viewer.printMessage("Aucune vérification pour le moment, la carte a été piochée.");
                 break;
     }
 }
@@ -144,7 +152,7 @@ bool Control::Controller::placeCard(const Core::Card& card,
     }
 
     // L'adresse distingue le joueur actif des autres joueurs, même s'ils ont le même nom.
-    if(&player != &game.getCurrentPlayibgPlayer()){
+    if(&player != &game.getCurrentPlayingPlayer()){
         return false;
     }
 
@@ -213,9 +221,22 @@ bool Control::Controller::placeCard(const Core::Card& card,
     return true;
 }
 
+void Control::Controller::setupGame(){
+    game.getPile(CardType::Base).shuffle();
+    game.getPile(CardType::Golden).shuffle();
+    game.getPile(CardType::Ressource).shuffle();
+    game.getPile(CardType::Goal).shuffle();
+
+    for(auto it = game.getPlayers().begin(); it != game.getPlayers().end(); it++){
+        (*it).drawCardFromPile(game.getPile(CardType::Base));
+        (*it).drawCardFromPile(game.getPile(CardType::Ressource));
+        (*it).drawCardFromPile(game.getPile(CardType::Golden));   
+    }
+}
+
 bool Control::Controller::giveNextPhase(){
     // Vérifie qu'une partie active existe avant de modifier l'état de phase.
-    (void)game.getCurrentPlayibgPlayer();
+    (void)game.getCurrentPlayingPlayer();
 
     if(currentPhase == Phase::Playing){
         currentPhase = Phase::Drawing;

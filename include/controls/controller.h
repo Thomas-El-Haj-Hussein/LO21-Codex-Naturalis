@@ -41,6 +41,7 @@ namespace Control {
              */
             explicit Controller(Game& game);
             
+            void setupGame();
 
             /**
              * @brief Reçoit un message d'input à traiter dans le Controller

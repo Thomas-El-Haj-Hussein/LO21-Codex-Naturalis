@@ -42,8 +42,8 @@ void Player::drawCardFromPile(Pile& p){
 }
 
 Card* Player::getCardAtIndex(unsigned int index) const{
-    if(index < hand.size()){
-        return hand.at(index);
+    if(index <= hand.size()){
+        return hand.at(index-1);
     }
     else{
         return nullptr;

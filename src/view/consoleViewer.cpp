@@ -60,6 +60,7 @@ ConsolerInitializer::ConsolerInitializer::ConsolerInitializer(){
         }
 
         Control::Controller controller(game);
+        controller.setupGame();
         Control::ConsoleInput ci(controller);
     }
 }
@@ -304,7 +305,7 @@ Control::Request ConsoleViewer::readRequest() {
 
 void ConsoleViewer::printHelp() {
     std::cout << "Commandes :\n"
-              << "  poser <n carte> <recto|verso> <x> <y>   ex : poser 2 verso -1 1\n"
+              << "  poser <n carte> <x> <y>   ex : poser 2 verso -1 1\n"
               << "  piocher <ressource|doree> [1|2]         ex : piocher ressource\n"
               << "  plateau [<x> <y>]                       ex : plateau 2 0 (vue autour de x=2, y=0)\n"
               << "  main | score | aide | quitter\n";
