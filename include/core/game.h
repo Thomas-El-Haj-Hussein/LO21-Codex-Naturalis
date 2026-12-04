@@ -15,11 +15,23 @@ namespace Core {
         Pile ressourcePile;
         Pile goldenPile;
         Pile objectivePile;
+        Pile basePile;
         Shop shop;
         vector<Player> players;
         std::size_t playingIndex;
         public:
-            Game() : ressourcePile(Pile(CardType::Ressource)), goldenPile(Pile(CardType::Golden)), objectivePile(Pile(CardType::Goal)), shop(ressourcePile,goldenPile), playingIndex(0) {}
+            Game() : ressourcePile(Pile(CardType::Ressource)), goldenPile(Pile(CardType::Golden)), objectivePile(Pile(CardType::Goal)), basePile(Pile(CardType::Base)), shop(ressourcePile,goldenPile), playingIndex(0) {}
+
+            /**
+             * Retire une Starter de la pile Base.
+             * @return La carte retirée, ou un pointeur vide si la pile est épuisée.
+             */
+            std::unique_ptr<Card> drawBaseCard() {
+                if(basePile.isEmpty()){
+                    return nullptr;
+                }
+                return basePile.PickCard();
+            }
 
             // Ajoute une copie du joueur; le premier joueur ajouté devient le joueur courant.
             void addPlayer(const Player& p) {
