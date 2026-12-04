@@ -33,6 +33,7 @@ namespace Core {
                 amount += 1;
             }
             const QString& getName() const {return name;}
+            bool hasSameIdentity(const Card& other) const { return id == other.id; }
             virtual ~Card() = default;
             virtual QJsonObject toJson() const;
             virtual Card* clone() const =0;
