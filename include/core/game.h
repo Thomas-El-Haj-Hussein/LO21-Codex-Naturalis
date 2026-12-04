@@ -20,7 +20,12 @@ namespace Core {
         vector<Player> players;
         std::size_t playingIndex;
         public:
-            Game() : ressourcePile(Pile(CardType::Ressource)), goldenPile(Pile(CardType::Golden)), objectivePile(Pile(CardType::Goal)), basePile(Pile(CardType::Base)), shop(ressourcePile,goldenPile), playingIndex(0) {}
+            Game() : ressourcePile(Pile(CardType::Ressource)), goldenPile(Pile(CardType::Golden)), objectivePile(Pile(CardType::Goal)), basePile(Pile(CardType::Base)), shop(ressourcePile,goldenPile), playingIndex(0) {
+                basePile.shuffle();
+                ressourcePile.shuffle();
+                goldenPile.shuffle();
+                objectivePile.shuffle();
+            }
 
             /**
              * Retire une Starter de la pile Base.
