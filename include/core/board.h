@@ -43,6 +43,13 @@ namespace Core {
                   golden(g) {}
 
             /**
+             * Remplit les emplacements vides depuis les piles associées.
+             * @return Aucun; les emplacements restent vides si leur pile est épuisée.
+             * @throws std::logic_error si une pile contient une carte d'un type inattendu.
+             */
+            void initializeMarket();
+
+            /**
              * Retourne en lecture seule une carte Ressource visible du marché.
              * @param slot Indice de l'emplacement, de 0 à 1.
              * @return Un pointeur vers une carte non modifiable, ou nullptr si l'emplacement est invalide ou vide.

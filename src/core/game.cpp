@@ -15,6 +15,8 @@ Game::Game()
     goldenPile.shuffle();
     objectivePile.shuffle();
 
+    shop.initializeMarket();
+
     const unsigned int objectiveCount = objectivePile.getCount();
     if(objectiveCount < 2){
         throw std::logic_error("La pile d'objectifs doit contenir au moins deux cartes.");
