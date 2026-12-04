@@ -142,6 +142,13 @@ Utils::SlotPosition facingCorner(int dx, int dy) {
         lines.push_back("+ - - - - - +");
         return lines;
     }
+
+    void printLegend() {
+    std::cout << "Legende :\n"
+              << "  Ressources : Ve Vegetal | An Animal | Fo Fongique | In Insecte\n"
+              << "  Objets     : Pl Plume | En Encrier | Ma Manuscrit\n"
+              << "  Cartes     : -- coin vide | ## pas de coin | [..] centre | #===# doree\n";
+}
 }
 
 
@@ -194,7 +201,7 @@ void ConsoleViewer::printHand(const Core::Player& player) {
                   << std::string(14 - 5 - label.size(), ' ');
     }
     std::cout << "\n";
-    std::cout << "Legende : Ve Vegetal | An Animal | Fo Fongique | In Insecte | Pl Plume | En Encrier | Ma Manuscrit | -- coin vide | ## pas de coin\n";
+    printLegend();
 }
 
 void ConsoleViewer::showScore(const Core::Player& player) {
@@ -294,7 +301,7 @@ void ConsoleViewer::printBoard(const Core::Player& player, const Utils::Vector2i
         std::cout << "Vue partielle : x=" << minX << ".." << maxX << ", y=" << minY << ".." << maxY
                   << " (plateau : x=" << fullMinX << ".." << fullMaxX << ", y=" << fullMinY << ".." << fullMaxY
                   << ") - 'plateau <x> <y>' pour deplacer la vue\n";
-    std::cout << "Legende : Ve Vegetal | An Animal | Fo Fongique | In Insecte | Pl Plume | En Encrier | Ma Manuscrit | -- coin vide | ## pas de coin\n";
+    printLegend();
 }
 
 Control::Request ConsoleViewer::readRequest() {
