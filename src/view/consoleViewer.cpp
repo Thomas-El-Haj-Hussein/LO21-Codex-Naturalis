@@ -105,16 +105,19 @@ Utils::SlotPosition facingCorner(int dx, int dy) {
         const Core::Face& face =
     const_cast<Core::RessourceCard&>(card).getVisibleFace();
 
-        std::string name = card.getName().toStdString().substr(0, 11);
-        name.resize(11, ' ');  // complète avec des espaces
-
+        std::string name = card.getName().toStdString().substr(0, 6);
+        name.resize(6, ' ');  // complète avec des espaces
+        std::string center = "    ";
+        auto it = face.getBorders().find(SlotPosition::Center);
+        if (it != face.getBorders().end())
+            center = "[" + ressourceCode(it->second) + "]";
         std::vector<std::string> lines;
         lines.push_back("+-----------+");
         lines.push_back("|" + corner(face, SlotPosition::TopLeft)
             + "   " + std::to_string(face.getScore()) + "   "
             + corner(face, SlotPosition::TopRight) + "|");
-        lines.push_back("|" + name + "|");
-        lines.push_back("|" + corner(face, SlotPosition::BottomLeft)
+            lines.push_back("|" + name + " " + center + "|");
+            lines.push_back("|" + corner(face, SlotPosition::BottomLeft)
             + "       "
             + corner(face, SlotPosition::BottomRight) + "|");
         lines.push_back("+-----------+");
