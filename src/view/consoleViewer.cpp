@@ -102,6 +102,8 @@ Utils::SlotPosition facingCorner(int dx, int dy) {
 
     std::vector<std::string> cardLines(const Core::RessourceCard& card) {
         using Utils::SlotPosition;
+        const bool golden = dynamic_cast<const Core::GoldenCard*>(&card) != nullptr;
+    const std::string border = golden ? "#===========#" : "+-----------+";
         const Core::Face& face =
     const_cast<Core::RessourceCard&>(card).getVisibleFace();
 
@@ -112,7 +114,7 @@ Utils::SlotPosition facingCorner(int dx, int dy) {
         if (it != face.getBorders().end())
             center = "[" + ressourceCode(it->second) + "]";
         std::vector<std::string> lines;
-        lines.push_back("+-----------+");
+        lines.push_back(border);
         lines.push_back("|" + corner(face, SlotPosition::TopLeft)
             + "   " + std::to_string(face.getScore()) + "   "
             + corner(face, SlotPosition::TopRight) + "|");
@@ -120,7 +122,7 @@ Utils::SlotPosition facingCorner(int dx, int dy) {
             lines.push_back("|" + corner(face, SlotPosition::BottomLeft)
             + "       "
             + corner(face, SlotPosition::BottomRight) + "|");
-        lines.push_back("+-----------+");
+        lines.push_back(border);
         return lines;
     }
     std::string centered(const std::string& s, size_t width) {
