@@ -1,6 +1,8 @@
 #pragma once
 #include "utils.h"
 #include <map>
+#include <cstddef>
+#include <memory>
 #include "card.h"
 
 namespace Core {
@@ -29,12 +31,30 @@ namespace Core {
 
     class Shop {
         private:
-            RessourceCard* cardsRessource[2];
-            GoldenCard* cardsGolden[2];
+            std::unique_ptr<RessourceCard> cardsRessource[2];
+            std::unique_ptr<GoldenCard> cardsGolden[2];
             Pile& ressources;
             Pile& golden;
         public:
-            Shop(Pile& r,Pile& g) : ressources(r), golden(g) {};
+            Shop(Pile& r,Pile& g)
+                : cardsRessource{nullptr, nullptr},
+                  cardsGolden{nullptr, nullptr},
+                  ressources(r),
+                  golden(g) {}
+
+            /**
+             * Retourne en lecture seule une carte Ressource visible du marché.
+             * @param slot Indice de l'emplacement, de 0 à 1.
+             * @return Un pointeur vers une carte non modifiable, ou nullptr si l'emplacement est invalide ou vide.
+             */
+            const RessourceCard* getVisibleRessourceCard(std::size_t slot) const;
+
+            /**
+             * Retourne en lecture seule une carte Dorée visible du marché.
+             * @param slot Indice de l'emplacement, de 0 à 1.
+             * @return Un pointeur vers une carte non modifiable, ou nullptr si l'emplacement est invalide ou vide.
+             */
+            const GoldenCard* getVisibleGoldenCard(std::size_t slot) const;
             /*
                 TO DO : Thessa
                 Les références de Piles permettent d'accéder aux deux piles qui sont sensé remplir les tableaux :

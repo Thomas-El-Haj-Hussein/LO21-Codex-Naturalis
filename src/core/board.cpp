@@ -34,3 +34,17 @@ bool Board::doesCardExist(Utils::Vector2i pos){
 Card& Board::getCard(Utils::Vector2i pos){
     return *(cards[pos]);
 }
+
+const RessourceCard* Shop::getVisibleRessourceCard(std::size_t slot) const{
+    if(slot >= 2){
+        return nullptr;
+    }
+    return cardsRessource[slot].get();
+}
+
+const GoldenCard* Shop::getVisibleGoldenCard(std::size_t slot) const{
+    if(slot >= 2){
+        return nullptr;
+    }
+    return cardsGolden[slot].get();
+}
