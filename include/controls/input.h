@@ -57,6 +57,14 @@ namespace Control {
             r.hasPosition = true;
             r.type = ActionType::ShowBoard;
         }
+        else if (w.size() == 2 && cmd == "retourner"){
+            try {
+                r.cardIndex = std::stoi(w[1]);
+            } catch (...) {
+                return invalid("L'index doit être un entier");
+            }
+            r.type = ActionType::FlipCard;
+        }
         else if (w.size() == 1 && cmd == "plateau")  r.type = ActionType::ShowBoard;
         else if (w.size() == 1 && cmd == "score")    r.type = ActionType::ShowScore;
         else if (w.size() == 1 && cmd == "aide")     r.type = ActionType::Help;

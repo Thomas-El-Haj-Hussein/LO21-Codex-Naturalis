@@ -136,10 +136,20 @@ void Control::Controller::inform(Request r){
                 viewer.printMessage("Aucune vérification, on peut tout cassé :)");
                 break;
             case Control::ActionType::FlipCard:
+                _c = dynamic_cast<RessourceCard*>(game.getCurrentPlayingPlayer().getCardAtIndex(r.cardIndex));
+                if(_c){
+                    _c->Flip();
+                    viewer.clearScreen();
+                    viewer.printHand(game.getCurrentPlayingPlayer());
+                }
+                else{
+                    viewer.printMessage("On ne peut pas retourner une Carte Objective.");
+                }
                 break;
             case Control::ActionType::DrawCard:
                 game.getCurrentPlayingPlayer().drawCardFromPile(game.getPile(r.drawFrom));
-                viewer.printMessage("Aucune vérification pour le moment, la carte a été piochée.");
+                viewer.clearScreen();
+                game.nextTurn();
                 break;
     }
 }
