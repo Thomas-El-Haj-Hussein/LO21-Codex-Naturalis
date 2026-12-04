@@ -21,7 +21,7 @@ int ConsolerInitializer::ConsolerInitializer::displayMainMenu(){
         std::cout << "3. Charger une partie (pas implémenter)" << std::endl;
         std::cout << "4. Quitter" << std::endl;
         std::cin >> choice;
-    }while(choice < 1 && choice >4);
+    }while(choice < 1 || choice >4);
 
     switch(choice){
         case 1:
@@ -49,7 +49,7 @@ ConsolerInitializer::ConsolerInitializer::ConsolerInitializer(){
         do{
             std::cout << "[Choix] Combiens de joueurs vont jouer (2-6) > ";
             std::cin >> numberPlayer;
-        }while(numberPlayer < 2 && numberPlayer > 6);
+        }while(numberPlayer < 2 || numberPlayer > 6);
 
         for(int i=0; i<numberPlayer; i++){
             std::string name;
