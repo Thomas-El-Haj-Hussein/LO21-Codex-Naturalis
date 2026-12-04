@@ -106,6 +106,7 @@ GoldenCard GoldenCard::fromJson(const QJsonObject &json){
     }
     if (faceJson.isObject()) {
         card.recto = std::make_unique<FaceWithCondition>(FaceWithCondition::fromJson(faceJson.toObject()));
+        card.SetupAutoVerso();
     }
     
     return card;
