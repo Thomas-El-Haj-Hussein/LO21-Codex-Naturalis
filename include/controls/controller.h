@@ -41,6 +41,9 @@ namespace Control {
              */
             explicit Controller(Game& game);
             
+            /*
+                Appeler dès qu'on a tous les joueurs.
+            */
             void setupGame();
 
             /**

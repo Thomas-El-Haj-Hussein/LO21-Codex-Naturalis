@@ -131,7 +131,13 @@ void Control::Controller::inform(Request r){
             case Control::ActionType::PlayCard:
                 _c = dynamic_cast<RessourceCard*>(game.getCurrentPlayingPlayer().getCardAtIndex(r.cardIndex));
                 if(_c){
-                    game.getCurrentPlayingPlayer().playCardToBoard(*_c, r.position);
+                    // Exemple pour vérifier si les conditions en terme de ressources sont remplies
+                    if(_c->getVisibleFace().isPlayable(game.getCurrentPlayingPlayer().getBoard())){
+                        game.getCurrentPlayingPlayer().playCardToBoard(*_c, r.position);
+                    }
+                    else{
+                        viewer.printMessage("Vous ne remplissez pas les conditions pour poser cette carte");
+                    }
                 }
                 viewer.printMessage("Aucune vérification, on peut tout cassé :)");
                 break;
