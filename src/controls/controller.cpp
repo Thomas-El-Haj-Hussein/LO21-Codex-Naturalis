@@ -134,6 +134,8 @@ void Control::Controller::inform(Request r){
                     // Exemple pour vérifier si les conditions en terme de ressources sont remplies
                     if(_c->getVisibleFace().isPlayable(game.getCurrentPlayingPlayer().getBoard())){
                         game.getCurrentPlayingPlayer().playCardToBoard(*_c, r.position);
+                        unsigned int score = _c->getVisibleFace().getScore(game.getCurrentPlayingPlayer().getBoard());
+                        game.getCurrentPlayingPlayer().addScore(score);
                     }
                     else{
                         viewer.printMessage("Vous ne remplissez pas les conditions pour poser cette carte");

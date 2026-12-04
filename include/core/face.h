@@ -40,6 +40,7 @@ namespace Core {
                 scoreCondition.get()->setScore(s);
             };
             unsigned int getScore() const {return scoreCondition.get()->getScorePoints();}
+            unsigned int getScore(Board& p) const {return scoreCondition.get()->getScorePoints(p);}
             const map<Utils::SlotPosition,Utils::Ressource>& getBorders() const {return borders;}
             void AddSlot(Utils::SlotPosition sp, Utils::Ressource r);
             bool AddNeightboorCard(Utils::SlotPosition sp);
