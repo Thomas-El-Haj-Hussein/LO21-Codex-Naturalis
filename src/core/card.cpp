@@ -7,7 +7,6 @@
 
 using namespace Core;
 
-size_t Core::Card::amount = 0;
 Loader::CardDatabase* Loader::CardDatabase::instance = nullptr;
 
 const Face& Core::RessourceCard::getFace(unsigned int i) const {
