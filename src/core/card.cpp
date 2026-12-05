@@ -7,7 +7,6 @@
 
 using namespace Core;
 
-size_t Core::Card::amount = 0;
 Loader::CardDatabase* Loader::CardDatabase::instance = nullptr;
 
 const Face& Core::RessourceCard::getFace(unsigned int i) const {
@@ -257,7 +256,8 @@ Card& Pile::ShowTopCard(){
 }
 
 void Pile::shuffle(){
-    auto rng = std::default_random_engine {};
+    std::random_device randomDevice;
+    std::mt19937 rng(randomDevice());
     std::shuffle(std::begin(cards), std::end(cards), rng);
 }
 

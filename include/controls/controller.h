@@ -3,6 +3,8 @@
 #include "player.h"
 #include "game.h"
 #include <iostream>
+#include <memory>
+#include <vector>
 
 namespace Control {
 
@@ -30,20 +32,53 @@ namespace Control {
                 Drawing
             };
 
+            enum class SetupState{
+                NotStarted,
+                InProgress,
+                Complete,
+                Failed
+            };
+
             Game& game;
             Phase currentPhase;
+            bool placementSucceeded;
+            SetupState setupState = SetupState::NotStarted;
+            struct StarterState{
+                std::unique_ptr<Card> identity;
+                bool placed = false;
+            };
+            std::vector<StarterState> starterStates;
 
         public:
             /**
+             * Résultat d'une tentative de progression entre les phases ou les tours.
+             */
+            enum class PhaseTransitionResult{
+                PlacementNotSucceeded,
+                DrawingStarted,
+                DrawNotConfirmed
+            };
+
+            /**
              * Lie le Controller à une partie existante.
              * @param game Partie dont le Controller orchestre les actions.
-             * @details La partie doit rester en vie pendant toute la durée du Controller.
+             * @return Aucun; construit le Controller en phase de placement.
+             * @details Initialise la pose comme non réussie; la partie doit rester en vie pendant
+             *          toute la durée du Controller.
              */
             explicit Controller(Game& game);
             
-            /*
-                Appeler dès qu'on a tous les joueurs.
-            */
+            /**
+             * Distribue une Starter, deux cartes Ressource et une carte Dorée à chaque joueur,
+             * puis mémorise le nom de sa Starter.
+             * @return Aucun.
+             * @details À appeler après l'ajout de tous les joueurs. Le setup échoue si une pile
+             *          ne permet pas de distribuer les cartes requises.
+             * @details L'initialisation ne peut être appelée qu'une fois; l'ordre et le nombre
+             *          des joueurs doivent rester inchangés après cet appel.
+             * @throws std::logic_error si une initialisation a déjà commencé, si une pile est
+             *          insuffisante ou si une distribution échoue.
+             */
             void setupGame();
 
             /**
@@ -64,21 +99,26 @@ namespace Control {
 
             /**
              * Pose une carte de la main du joueur courant et offusque les coins voisins concernés.
-             * @param card Carte sélectionnée, identifiée dans la main par son nom.
+             * @param card Carte sélectionnée, identifiée par son identité dans la main.
              * @param player Joueur qui demande la pose; il doit être le joueur actif de Game.
              * @param position Position proposée sur le plateau.
              * @return true si la pose et les mises à jour des coins sont effectuées; false sinon.
              * @details La carte n'est retirée de la main qu'après validation et insertion réussie.
+             * @details Tant que la Starter du joueur n'est pas posée, seule cette carte est
+             *          autorisée en (0,0), sur un plateau vide, sans vérification de voisinage.
+             * @details Une seconde pose est refusée après une première pose réussie dans le même tour.
              * @throws std::logic_error si Game ne contient aucun joueur courant.
              */
             bool placeCard(const Card& card, Player& player, const Vector2i& position);
 
             /**
-             * Passe de la phase de pose à celle de pioche, puis au joueur suivant.
-             * @return false après le passage à la phase de pioche; true après le changement de joueur.
-             * @details À appeler après l'action de la phase; cette méthode ne pioche pas elle-même.
+             * Avance à la phase suivante uniquement après validation de l'action requise.
+             * @return DrawingStarted après une pose réussie; PlacementNotSucceeded si aucune pose
+             *         n'a réussi; DrawNotConfirmed si une vraie pioche n'a pas été confirmée.
+             * @details Cette méthode ne réalise pas de pioche. Avec les API actuelles du Model,
+             *          le tour reste donc en phase Drawing et le joueur actif ne change pas.
              * @throws std::logic_error si Game ne contient aucun joueur courant.
              */
-            bool giveNextPhase();
+            PhaseTransitionResult giveNextPhase();
     };
 }

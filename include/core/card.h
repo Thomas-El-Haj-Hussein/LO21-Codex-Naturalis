@@ -20,19 +20,11 @@ namespace Core {
     class Card {
         protected:
             QString name;
-        private:
-            size_t id;
-            static size_t amount;
         public:
-            Card(const QString& n) : name(n) {
-                id = amount;
-                amount += 1;
-            }
-            Card() {
-                id = amount;
-                amount += 1;
-            }
+            Card(const QString& n) : name(n) {}
+            Card() = default;
             const QString& getName() const {return name;}
+            bool operator==(const Card& other) const { return name == other.name; }
             virtual ~Card() = default;
             virtual QJsonObject toJson() const;
             virtual Card* clone() const =0;

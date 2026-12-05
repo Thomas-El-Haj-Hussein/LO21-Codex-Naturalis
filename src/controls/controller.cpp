@@ -5,6 +5,7 @@
 #include <limits>
 #include <memory>
 #include <stdexcept>
+#include <utility>
 #include "consoleViewer.h"
 
 namespace {
@@ -46,7 +47,81 @@ namespace {
 }
 
 Control::Controller::Controller(Core::Game& game)
-    : game(game), currentPhase(Phase::Playing){
+    : game(game), currentPhase(Phase::Playing), placementSucceeded(false){
+}
+
+// Vérifie les piles, distribue les cartes de départ et mémorise l'identité des Starters.
+void Control::Controller::setupGame(){
+    if(setupState != SetupState::NotStarted){
+        throw std::logic_error("L'initialisation de la partie a déjà commencé.");
+    }
+
+    setupState = SetupState::InProgress;
+    struct SetupFailureGuard{
+        SetupState& state;
+        ~SetupFailureGuard(){
+            if(state == SetupState::InProgress){
+                state = SetupState::Failed;
+            }
+        }
+    } failureGuard{setupState};
+
+    const auto failSetup = [this](const char* message){
+        setupState = SetupState::Failed;
+        throw std::logic_error(message);
+    };
+
+    auto& players = game.getPlayers();
+    Pile& basePile = game.getPile(CardType::Base);
+    Pile& ressourcePile = game.getPile(CardType::Ressource);
+    Pile& goldenPile = game.getPile(CardType::Golden);
+    if(static_cast<std::size_t>(basePile.getCount()) < players.size()){
+        failSetup("La pile Base ne contient pas assez de cartes pour tous les joueurs.");
+    }
+    if(static_cast<std::size_t>(ressourcePile.getCount()) / 2 < players.size()){
+        failSetup("La pile Ressource ne contient pas deux cartes par joueur.");
+    }
+    if(static_cast<std::size_t>(goldenPile.getCount()) < players.size()){
+        failSetup("La pile Dorée ne contient pas assez de cartes pour tous les joueurs.");
+    }
+
+    basePile.shuffle();
+    goldenPile.shuffle();
+    ressourcePile.shuffle();
+    game.getPile(CardType::Goal).shuffle();
+
+    starterStates.reserve(players.size());
+
+    for(Core::Player& player : players){
+        StarterState starterState;
+        if(!player.drawCardFromPile(basePile)){
+            failSetup("La pioche d'une carte Base a échoué pendant la distribution.");
+        }
+
+        const auto& hand = player.getHand();
+        if(hand.empty() || hand.back() == nullptr){
+            failSetup("La carte Base distribuée est introuvable dans la main.");
+        }
+
+        // Le marqueur conserve le nom sans remplacer la Starter détenue par la main.
+        starterState.identity.reset(hand.back()->clone());
+        if(!starterState.identity){
+            failSetup("Impossible de mémoriser l'identité de la Starter distribuée.");
+        }
+        starterStates.push_back(std::move(starterState));
+
+        if(!player.drawCardFromPile(ressourcePile)){
+            failSetup("La pioche d'une carte Ressource a échoué pendant la distribution.");
+        }
+        if(!player.drawCardFromPile(ressourcePile)){
+            failSetup("La pioche de la deuxième carte Ressource a échoué pendant la distribution.");
+        }
+        if(!player.drawCardFromPile(goldenPile)){
+            failSetup("La pioche d'une carte Dorée a échoué pendant la distribution.");
+        }
+    }
+
+    setupState = SetupState::Complete;
 }
 
 bool Control::Controller::canPlaceCard(const Core::Card& card,
@@ -128,21 +203,34 @@ void Control::Controller::inform(Request r){
             case Control::ActionType::Invalid:
                 viewer.printMessage(r.error);
                 break;
-            case Control::ActionType::PlayCard:
-                _c = dynamic_cast<RessourceCard*>(game.getCurrentPlayingPlayer().getCardAtIndex(r.cardIndex));
-                if(_c){
-                    // Exemple pour vérifier si les conditions en terme de ressources sont remplies
-                    if(_c->getVisibleFace().isPlayable(game.getCurrentPlayingPlayer().getBoard())){
-                        game.getCurrentPlayingPlayer().playCardToBoard(*_c, r.position);
-                        unsigned int score = dynamic_cast<RessourceCard&>(game.getCurrentPlayingPlayer().getBoard().getCard(r.position)).getVisibleFace().getScore(game.getCurrentPlayingPlayer().getBoard());
-                        game.getCurrentPlayingPlayer().addScore(score);
-                    }
-                    else{
-                        viewer.printMessage("Vous ne remplissez pas les conditions pour poser cette carte");
-                    }
+            case Control::ActionType::PlayCard: {
+                Core::Player& currentPlayer = game.getCurrentPlayingPlayer();
+                if(r.cardIndex <= 0
+                    || static_cast<unsigned int>(r.cardIndex) > currentPlayer.getHandCount()){
+                    viewer.printMessage("Index de carte invalide : choisissez un numéro de carte présent dans votre main.");
+                    break;
                 }
-                viewer.printMessage("Aucune vérification, on peut tout cassé :)");
+
+                Core::Card* selectedCard = currentPlayer.getCardAtIndex(
+                    static_cast<unsigned int>(r.cardIndex));
+                if(selectedCard == nullptr){
+                    viewer.printMessage("La carte sélectionnée est introuvable dans votre main.");
+                    break;
+                }
+
+                unsigned int score = 0;
+                if(auto* resourceCard = dynamic_cast<Core::RessourceCard*>(selectedCard)){
+                    score = resourceCard->getVisibleFace().getScore(currentPlayer.getBoard());
+                }
+
+                if(!placeCard(*selectedCard, currentPlayer, r.position)){
+                    viewer.printMessage("Placement refusé : la carte, la position ou les règles de pose ne sont pas valides.");
+                    break;
+                }
+
+                currentPlayer.addScore(score);
                 break;
+            }
             case Control::ActionType::FlipCard:
                 _c = dynamic_cast<RessourceCard*>(game.getCurrentPlayingPlayer().getCardAtIndex(r.cardIndex));
                 if(_c){
@@ -155,9 +243,10 @@ void Control::Controller::inform(Request r){
                 }
                 break;
             case Control::ActionType::DrawCard:
-                game.getCurrentPlayingPlayer().drawCardFromPile(game.getPile(r.drawFrom));
-                viewer.clearScreen();
-                game.nextTurn();
+                if(game.getCurrentPlayingPlayer().drawCardFromPile(game.getPile(r.drawFrom))){
+                    viewer.clearScreen();
+                    game.nextTurn();
+                }
                 break;
     }
 }
@@ -165,7 +254,9 @@ void Control::Controller::inform(Request r){
 bool Control::Controller::placeCard(const Core::Card& card,
                                     Core::Player& player,
                                     const Utils::Vector2i& position){
-    if(currentPhase != Phase::Playing){
+    if(setupState != SetupState::Complete
+        || currentPhase != Phase::Playing
+        || placementSucceeded){
         return false;
     }
 
@@ -174,14 +265,34 @@ bool Control::Controller::placeCard(const Core::Card& card,
         return false;
     }
 
+    const auto& players = game.getPlayers();
+    std::size_t playerIndex = 0;
+    while(playerIndex < players.size() && &players[playerIndex] != &player){
+        ++playerIndex;
+    }
+    if(playerIndex == players.size() || playerIndex >= starterStates.size()){
+        return false;
+    }
+
+    StarterState& starterState = starterStates[playerIndex];
+    if(!starterState.identity){
+        return false;
+    }
+
+    const bool isStarter = card == *starterState.identity;
+    if((!starterState.placed && !isStarter)
+        || (starterState.placed && isStarter)){
+        return false;
+    }
+
     if(dynamic_cast<const Core::RessourceCard*>(&card) == nullptr){
         return false;
     }
 
-    // Le nom est l'identifiant convenu; une correspondance multiple est ambiguë.
+    // Le nom permet de retrouver la carte sélectionnée dans la main.
     Core::RessourceCard* selectedCard = nullptr;
     for(Core::Card* handCard : player.getHand()){
-        if(handCard == nullptr || handCard->getName() != card.getName()){
+        if(handCard == nullptr || !(*handCard == card)){
             continue;
         }
 
@@ -199,12 +310,29 @@ bool Control::Controller::placeCard(const Core::Card& card,
         return false;
     }
 
-    // Les cartes dorées réutilisent leur condition de jouabilité du Model.
-    if(!selectedCard->getVisibleFace().isPlayable(player.getBoard())){
+    if(const auto* goldenCard = dynamic_cast<const Core::GoldenCard*>(selectedCard)){
+        // La condition d'une carte dorée est portée par son recto, quelle que soit son orientation.
+        std::unique_ptr<Core::Face> rectoCopy = goldenCard->getFace(0).clone();
+        if(!rectoCopy->isPlayable(player.getBoard())){
+            return false;
+        }
+    } else if(!selectedCard->getVisibleFace().isPlayable(player.getBoard())){
+        // Les autres cartes conservent la vérification de leur face actuellement visible.
         return false;
     }
 
-    if(!canPlaceCard(*selectedCard, player, position)){
+    if(isStarter){
+        if(position.x != 0 || position.y != 0){
+            return false;
+        }
+
+        const auto& boardCards = player.getBoard().getCards();
+        for(const auto& boardEntry : boardCards){
+            if(boardEntry.second != nullptr){
+                return false;
+            }
+        }
+    } else if(!canPlaceCard(*selectedCard, player, position)){
         return false;
     }
 
@@ -236,33 +364,29 @@ bool Control::Controller::placeCard(const Core::Card& card,
         }
     }
 
+    if(isStarter){
+        starterState.placed = true;
+    }
+
+    // L'indicateur n'est activé qu'après l'insertion et l'offuscation de tous les coins concernés.
+    placementSucceeded = true;
     return true;
 }
 
-void Control::Controller::setupGame(){
-    game.getPile(CardType::Base).shuffle();
-    game.getPile(CardType::Golden).shuffle();
-    game.getPile(CardType::Ressource).shuffle();
-    game.getPile(CardType::Goal).shuffle();
-
-    for(auto it = game.getPlayers().begin(); it != game.getPlayers().end(); it++){
-        (*it).drawCardFromPile(game.getPile(CardType::Base));
-        (*it).drawCardFromPile(game.getPile(CardType::Ressource));
-        (*it).drawCardFromPile(game.getPile(CardType::Golden));   
-    }
-}
-
-bool Control::Controller::giveNextPhase(){
+Control::Controller::PhaseTransitionResult Control::Controller::giveNextPhase(){
     // Vérifie qu'une partie active existe avant de modifier l'état de phase.
     (void)game.getCurrentPlayingPlayer();
 
     if(currentPhase == Phase::Playing){
+        if(!placementSucceeded){
+            return PhaseTransitionResult::PlacementNotSucceeded;
+        }
+
         currentPhase = Phase::Drawing;
-        return false;
+        return PhaseTransitionResult::DrawingStarted;
     }
 
-    // La pioche est réalisée par l'appelant; cette transition termine ensuite le tour.
-    game.nextTurn();
-    currentPhase = Phase::Playing;
-    return true;
+    // Aucune API du Model ne permet au Controller de confirmer une vraie pioche.
+    // Le tour reste donc bloqué ici plutôt que d'avancer sur une pioche supposée.
+    return PhaseTransitionResult::DrawNotConfirmed;
 }

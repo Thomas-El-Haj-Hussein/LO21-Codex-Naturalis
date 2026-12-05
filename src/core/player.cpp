@@ -32,13 +32,23 @@ void Player::setSecretObjective(ObjectiveCard& oc){
     this->secretObjective = &oc;
 }
 
-void Player::drawCardFromPile(Pile& p){
-    if (p.getCount() == 0) {
-        throw "Pile vide";
+bool Player::drawCardFromPile(Pile& p){
+    if(p.isEmpty()){
+        return false;
     }
 
-    auto card = p.PickCard();
-    addCardToHand(*card);
+    // La pile reste intacte si la copie ou l'allocation de la main échoue.
+    std::unique_ptr<Card> cardCopy(p.ShowTopCard().clone());
+    if(!cardCopy){
+        return false;
+    }
+
+    hand.push_back(cardCopy.get());
+    cardCopy.release();
+
+    // Le retrait n'a lieu qu'une fois la copie effectivement présente dans la main.
+    p.PickCard();
+    return true;
 }
 
 Card* Player::getCardAtIndex(unsigned int index) const{

@@ -21,7 +21,8 @@ int main(int argc, char** argv){
             return 0;
         }
         else if(string(argv[i]) == "-c" || string(argv[i]) == "--console"){
-            View::ConsolerInitializer();
+            View::ConsolerInitializer console;
+            console.run();
             return 0;
         }
     }
