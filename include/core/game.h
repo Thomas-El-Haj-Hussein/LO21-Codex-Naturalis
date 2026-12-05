@@ -23,6 +23,7 @@ namespace Core {
         Shop shop;
         vector<Player> players;
         std::size_t playingIndex;
+        std::size_t turnNumber = 1;
         public:
             Game();
 
@@ -64,6 +65,9 @@ namespace Core {
                     throw std::logic_error("Aucun joueur n'a été ajouté à la partie.");
                 }
                 return players.at(playingIndex);
+            }
+            std::size_t getTurnNumber() const {
+                return turnNumber;
             }
 
             Player& getCurrentPlayibgPlayer(){

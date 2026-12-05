@@ -51,16 +51,71 @@ Control::Controller::Controller(Core::Game& game)
 }
 
 // Vérifie les piles, distribue les cartes de départ et mémorise l'identité des Starters.
+
+void Control::Controller::prepareObjectivesForCurrentPlayer(){
+    auto& players = game.getPlayers();
+    Pile& objectivePile = game.getPile(CardType::Goal);
+
+    if(objectivePlayerIndex >= players.size()){
+        throw std::logic_error("Indice de joueur invalide pour la sélection des objectifs.");
+    }
+
+    if(static_cast<std::size_t>(objectivePile.getCount()) < 2){
+        throw std::logic_error("Il ne reste pas assez d'objectifs dans la pile.");
+    }
+
+    // Pioche des deux objectifs proposés.
+    std::unique_ptr<Card> firstCard = objectivePile.PickCard();
+    std::unique_ptr<Card> secondCard = objectivePile.PickCard();
+
+    if(!firstCard || !secondCard){
+        throw std::logic_error("Impossible de piocher les deux objectifs.");
+    }
+
+    // Vérification du type réel des cartes.
+    auto* firstRaw = dynamic_cast<ObjectiveCard*>(firstCard.get());
+    auto* secondRaw = dynamic_cast<ObjectiveCard*>(secondCard.get());
+
+    if(firstRaw == nullptr || secondRaw == nullptr){
+        throw std::logic_error("La pile Objectif contient une carte de type incorrect.");
+    }
+
+    // Transfert de propriété vers les attributs du Controller.
+    firstCard.release();
+    secondCard.release();
+
+    firstObjective.reset(firstRaw);
+    secondObjective.reset(secondRaw);
+
+    // Affichage des deux objectifs proposés.
+    View::ConsoleViewer& viewer = View::ConsoleViewer::getInstance();
+
+    viewer.clearScreen();
+    viewer.printMessage("Joueur : " + players[objectivePlayerIndex].getName());
+    viewer.printMessage("Choisissez votre objectif secret :");
+
+    viewer.printMessage("Objectif 1 :");
+    viewer.printCard(*firstObjective);
+
+    viewer.printMessage("Objectif 2 :");
+    viewer.printCard(*secondObjective);
+
+    viewer.printMessage("Tapez : objectif 1 ou objectif 2");
+}
+
 void Control::Controller::setupGame(){
     if(setupState != SetupState::NotStarted){
         throw std::logic_error("L'initialisation de la partie a déjà commencé.");
     }
 
     setupState = SetupState::InProgress;
+
     struct SetupFailureGuard{
         SetupState& state;
+        bool active = true;
+
         ~SetupFailureGuard(){
-            if(state == SetupState::InProgress){
+            if(active && state == SetupState::InProgress){
                 state = SetupState::Failed;
             }
         }
@@ -72,56 +127,87 @@ void Control::Controller::setupGame(){
     };
 
     auto& players = game.getPlayers();
+
+    if(players.empty()){
+        failSetup("Impossible d'initialiser une partie sans joueur.");
+    }
+
     Pile& basePile = game.getPile(CardType::Base);
     Pile& ressourcePile = game.getPile(CardType::Ressource);
     Pile& goldenPile = game.getPile(CardType::Golden);
+    Pile& objectivePile = game.getPile(CardType::Goal);
+
+    // Vérification des cartes nécessaires à la distribution.
     if(static_cast<std::size_t>(basePile.getCount()) < players.size()){
         failSetup("La pile Base ne contient pas assez de cartes pour tous les joueurs.");
     }
+
     if(static_cast<std::size_t>(ressourcePile.getCount()) / 2 < players.size()){
         failSetup("La pile Ressource ne contient pas deux cartes par joueur.");
     }
+
     if(static_cast<std::size_t>(goldenPile.getCount()) < players.size()){
         failSetup("La pile Dorée ne contient pas assez de cartes pour tous les joueurs.");
+    }
+
+    // Les deux objectifs communs ont déjà été retirés par Game.
+    if(static_cast<std::size_t>(objectivePile.getCount()) / 2 < players.size()){
+        failSetup("La pile Objectif ne contient pas deux objectifs secrets par joueur.");
     }
 
     basePile.shuffle();
     goldenPile.shuffle();
     ressourcePile.shuffle();
-    game.getPile(CardType::Goal).shuffle();
+    objectivePile.shuffle();
 
     starterStates.reserve(players.size());
+    chosenObjectives.reserve(players.size());
 
+    // Distribution des cartes de départ.
     for(Core::Player& player : players){
         StarterState starterState;
+
         if(!player.drawCardFromPile(basePile)){
             failSetup("La pioche d'une carte Base a échoué pendant la distribution.");
         }
 
         const auto& hand = player.getHand();
+
         if(hand.empty() || hand.back() == nullptr){
             failSetup("La carte Base distribuée est introuvable dans la main.");
         }
 
-        // Le marqueur conserve le nom sans remplacer la Starter détenue par la main.
+        // Le marqueur conserve l'identité de la Starter distribuée.
         starterState.identity.reset(hand.back()->clone());
+
         if(!starterState.identity){
             failSetup("Impossible de mémoriser l'identité de la Starter distribuée.");
         }
+
         starterStates.push_back(std::move(starterState));
 
         if(!player.drawCardFromPile(ressourcePile)){
             failSetup("La pioche d'une carte Ressource a échoué pendant la distribution.");
         }
+
         if(!player.drawCardFromPile(ressourcePile)){
             failSetup("La pioche de la deuxième carte Ressource a échoué pendant la distribution.");
         }
+
         if(!player.drawCardFromPile(goldenPile)){
             failSetup("La pioche d'une carte Dorée a échoué pendant la distribution.");
         }
     }
 
-    setupState = SetupState::Complete;
+    // La sélection des objectifs secrets commence avec le premier joueur.
+    choosingObjectives = true;
+    objectivePlayerIndex = 0;
+
+    prepareObjectivesForCurrentPlayer();
+
+    // Le setup reste InProgress jusqu'à la sélection de tous les objectifs.
+    // On désactive le garde pour qu'un retour normal ne marque pas l'échec.
+    failureGuard.active = false;
 }
 
 bool Control::Controller::canPlaceCard(const Core::Card& card,
@@ -178,76 +264,197 @@ bool Control::Controller::canPlaceCard(const Core::Card& card,
     return hasNeighbor;
 }
 
+
 void Control::Controller::inform(Request r){
     View::ConsoleViewer& viewer = View::ConsoleViewer::getInstance();
-        Core::RessourceCard* _c = nullptr;
-        switch(r.type){
-            case Control::ActionType::Help:
-                viewer.clearScreen();
-                viewer.printHelp();
-                break;
-            case Control::ActionType::ShowHand:
-                viewer.clearScreen();
-                viewer.printHand(game.getCurrentPlayingPlayer());
-                break;
-            case Control::ActionType::ShowBoard:
-                viewer.clearScreen();
-                viewer.printBoard(game.getCurrentPlayingPlayer());
-                break;
-            case Control::ActionType::ShowScore:
-                viewer.showScore(game.getCurrentPlayingPlayer());
-                break;
-            case Control::ActionType::Quit:
-                exit(0);
-                break;
-            case Control::ActionType::Invalid:
-                viewer.printMessage(r.error);
-                break;
-            case Control::ActionType::PlayCard: {
-                Core::Player& currentPlayer = game.getCurrentPlayingPlayer();
-                if(r.cardIndex <= 0
-                    || static_cast<unsigned int>(r.cardIndex) > currentPlayer.getHandCount()){
-                    viewer.printMessage("Index de carte invalide : choisissez un numéro de carte présent dans votre main.");
-                    break;
-                }
 
-                Core::Card* selectedCard = currentPlayer.getCardAtIndex(
-                    static_cast<unsigned int>(r.cardIndex));
-                if(selectedCard == nullptr){
-                    viewer.printMessage("La carte sélectionnée est introuvable dans votre main.");
-                    break;
-                }
+    // Pendant la sélection, seules les commandes autorisées sont acceptées.
+    if(choosingObjectives
+        && r.type != ActionType::ChooseObjective
+        && r.type != ActionType::Help
+        && r.type != ActionType::Quit
+        && r.type != ActionType::Invalid){
 
-                unsigned int score = 0;
-                if(auto* resourceCard = dynamic_cast<Core::RessourceCard*>(selectedCard)){
-                    score = resourceCard->getVisibleFace().getScore(currentPlayer.getBoard());
-                }
+        viewer.printMessage("Vous devez choisir votre objectif secret avant de continuer.");
+        return;
+    }
 
-                if(!placeCard(*selectedCard, currentPlayer, r.position)){
-                    viewer.printMessage("Placement refusé : la carte, la position ou les règles de pose ne sont pas valides.");
-                    break;
-                }
+    Core::RessourceCard* _c = nullptr;
 
-                currentPlayer.addScore(score);
+    switch(r.type){
+        case Control::ActionType::Help:
+            viewer.clearScreen();
+            viewer.printHelp();
+            break;
+
+        case Control::ActionType::ShowHand:
+            viewer.clearScreen();
+            viewer.printHand(game.getCurrentPlayingPlayer());
+            break;
+
+        case Control::ActionType::ShowBoard:
+            viewer.clearScreen();
+            viewer.printBoard(game.getCurrentPlayingPlayer());
+            break;
+
+        case Control::ActionType::ShowScore:
+            viewer.showScore(game.getCurrentPlayingPlayer());
+            break;
+
+        case Control::ActionType::Quit:
+            exit(0);
+            break;
+
+        case Control::ActionType::Invalid:
+            viewer.printMessage(r.error);
+            break;
+
+        case Control::ActionType::PlayCard: {
+            Core::Player& currentPlayer = game.getCurrentPlayingPlayer();
+
+            if(r.cardIndex <= 0
+                || static_cast<unsigned int>(r.cardIndex) > currentPlayer.getHandCount()){
+                viewer.printMessage("Index de carte invalide : choisissez un numéro de carte présent dans votre main.");
                 break;
             }
-            case Control::ActionType::FlipCard:
-                _c = dynamic_cast<RessourceCard*>(game.getCurrentPlayingPlayer().getCardAtIndex(r.cardIndex));
-                if(_c){
-                    _c->Flip();
-                    viewer.clearScreen();
-                    viewer.printHand(game.getCurrentPlayingPlayer());
-                }
-                else{
-                    viewer.printMessage("On ne peut pas retourner une Carte Objective.");
-                }
+
+            Core::Card* selectedCard = currentPlayer.getCardAtIndex(
+                static_cast<unsigned int>(r.cardIndex));
+
+            if(selectedCard == nullptr){
+                viewer.printMessage("La carte sélectionnée est introuvable dans votre main.");
                 break;
-            case Control::ActionType::DrawCard:
-                if(game.getCurrentPlayingPlayer().drawCardFromPile(game.getPile(r.drawFrom))){
-                    viewer.clearScreen();
-                    game.nextTurn();
-                }
+            }
+
+            unsigned int score = 0;
+
+            if(auto* resourceCard = dynamic_cast<Core::RessourceCard*>(selectedCard)){
+                score = resourceCard->getVisibleFace().getScore(currentPlayer.getBoard());
+            }
+
+            if(!placeCard(*selectedCard, currentPlayer, r.position)){
+                viewer.printMessage("Placement refusé : la carte, la position ou les règles de pose ne sont pas valides.");
                 break;
+            }
+
+            currentPlayer.addScore(score);
+
+            if(placementSucceeded){
+                const PhaseTransitionResult transition = giveNextPhase();
+                if(transition != PhaseTransitionResult::DrawingStarted){
+                    viewer.printMessage("Impossible de passer à la phase de pioche.");
+                }
+            }
+
+            break;
+        }
+        case Control::ActionType::FlipCard:
+            _c = dynamic_cast<RessourceCard*>(
+                game.getCurrentPlayingPlayer().getCardAtIndex(r.cardIndex));
+
+            if(_c){
+                _c->Flip();
+                viewer.clearScreen();
+                viewer.printHand(game.getCurrentPlayingPlayer());
+            }
+            else{
+                viewer.printMessage("On ne peut pas retourner une Carte Objective.");
+            }
+            break;
+
+        case Control::ActionType::DrawCard:{
+
+            if(currentPhase != Phase::Drawing){
+                viewer.printMessage("Vous devez poser une carte avant de piocher.");
+                break;
+            }
+
+            if(game.getCurrentPlayingPlayer().drawCardFromPile(game.getPile(r.drawFrom))){
+
+                viewer.clearScreen();
+
+                // Passage au joueur suivant.
+                game.nextTurn();
+
+                // Réinitialisation pour le nouveau tour.
+                currentPhase = Phase::Playing;
+                placementSucceeded = false;
+
+            }
+            else{
+                viewer.printMessage("La pioche a échoué. Réessayez.");
+            }
+
+            break;
+        }
+        case Control::ActionType::ChooseObjective: {
+            if(!choosingObjectives || setupState != SetupState::InProgress){
+                viewer.printMessage("Aucune sélection d'objectif n'est en cours.");
+                break;
+            }
+
+            if(r.cardIndex != 1 && r.cardIndex != 2){
+                viewer.printMessage("Choix invalide : tapez objectif 1 ou objectif 2.");
+                break;
+            }
+
+            if(objectivePlayerIndex >= game.getPlayers().size()
+                || !firstObjective || !secondObjective){
+                setupState = SetupState::Failed;
+                viewer.printMessage("Erreur pendant la sélection des objectifs.");
+                break;
+            }
+
+            auto& players = game.getPlayers();
+            Core::Player& currentPlayer = players[objectivePlayerIndex];
+
+            Pile& objectivePile = game.getPile(CardType::Goal);
+
+            // Séparer l'objectif choisi de celui qui retourne dans la pile.
+            std::unique_ptr<ObjectiveCard> selectedObjective;
+            std::unique_ptr<ObjectiveCard> unselectedObjective;
+
+            if(r.cardIndex == 1){
+                selectedObjective = std::move(firstObjective);
+                unselectedObjective = std::move(secondObjective);
+            }
+            else{
+                selectedObjective = std::move(secondObjective);
+                unselectedObjective = std::move(firstObjective);
+            }
+
+            // Le Controller conserve la propriété de l'objectif choisi.
+            chosenObjectives.push_back(std::move(selectedObjective));
+
+            // Le Player reçoit une référence vers l'objectif conservé.
+            currentPlayer.setSecretObjective(*chosenObjectives.back());
+
+            // L'objectif non choisi retourne au fond de la pile.
+            objectivePile.addCardToBottom(std::move(unselectedObjective));
+
+            viewer.printMessage("Objectif secret choisi avec succès.");
+
+            ++objectivePlayerIndex;
+
+            if(objectivePlayerIndex >= players.size()){
+                choosingObjectives = false;
+                setupState = SetupState::Complete;
+
+                viewer.printMessage("Tous les joueurs ont choisi leur objectif secret.");
+                viewer.printMessage("L'initialisation de la partie est terminée.");
+            }
+            else{
+                try{
+                    prepareObjectivesForCurrentPlayer();
+                }
+                catch(...){
+                    setupState = SetupState::Failed;
+                    throw;
+                }
+            }
+
+            break;
+        }
     }
 }
 
@@ -369,8 +576,11 @@ bool Control::Controller::placeCard(const Core::Card& card,
     }
 
     // L'indicateur n'est activé qu'après l'insertion et l'offuscation de tous les coins concernés.
-    placementSucceeded = true;
+    else{
+        placementSucceeded = true;
+    }
     return true;
+
 }
 
 Control::Controller::PhaseTransitionResult Control::Controller::giveNextPhase(){

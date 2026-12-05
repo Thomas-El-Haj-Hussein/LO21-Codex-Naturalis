@@ -57,6 +57,27 @@ namespace Control {
             r.hasPosition = true;
             r.type = ActionType::ShowBoard;
         }
+        else if (cmd == "objectif") {
+            if (w.size() != 2)
+                return invalid("Usage : objectif <1|2>");
+
+            if (w[1] != "1" && w[1] != "2")
+                return invalid("Le choix doit être 1 ou 2.");
+
+            r.cardIndex = std::stoi(w[1]);
+            r.type = ActionType::ChooseObjective;
+        }
+        else if (cmd == "flip") {
+            if (w.size() != 2)
+                return invalid("Usage : flip <n° carte>");
+
+            try {
+                r.cardIndex = std::stoi(w[1]);
+            } catch (...) {
+                return invalid("L'index doit être un entier");
+            }
+            r.type = ActionType::FlipCard;
+        }
         else if (w.size() == 2 && cmd == "retourner"){
             try {
                 r.cardIndex = std::stoi(w[1]);

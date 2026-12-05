@@ -66,12 +66,12 @@ void Game::givePoints(Player& p, int points){
     }
 }
 
-void Game::nextTurn(){
+
     // Sans joueur, il n'y a pas de tour à avancer.
+void Game::nextTurn(){
     if(players.empty()){
         return;
     }
-
-    // L'indice reste stable même si l'ajout d'un joueur réalloue le vector.
     playingIndex = (playingIndex + 1) % players.size();
+    ++turnNumber;
 }

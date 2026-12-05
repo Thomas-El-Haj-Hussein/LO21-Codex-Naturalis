@@ -1,6 +1,6 @@
 #include "player.h"
 #include <memory>
-
+#include <iostream>
 using namespace Core;
 
 /**
@@ -52,12 +52,11 @@ bool Player::drawCardFromPile(Pile& p){
 }
 
 Card* Player::getCardAtIndex(unsigned int index) const{
-    if(index <= hand.size()){
-        return hand.at(index-1);
+    if(index >= 1 && index <= hand.size()){
+        return hand.at(index - 1);
     }
-    else{
-        return nullptr;
-    }
+
+    return nullptr;
 }
 
 /**
@@ -81,7 +80,6 @@ bool Player::playCardToBoard(RessourceCard& c, Vector2i pos){
     if(selected == hand.end()){
         return false;
     }
-
     auto* selectedCard = dynamic_cast<RessourceCard*>(*selected);
     if(selectedCard == nullptr){
         return false;
