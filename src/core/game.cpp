@@ -1,5 +1,7 @@
 #include "game.h"
 #include "player.h"
+#include <QDir>
+#include <QApplication>
 
 using namespace Core;
 
@@ -74,4 +76,15 @@ void Game::nextTurn(){
 
     // L'indice reste stable même si l'ajout d'un joueur réalloue le vector.
     playingIndex = (playingIndex + 1) % players.size();
+}
+
+QJsonObject Game::toJson(std::string& location) const{
+        QDir appDir = QApplication::applicationDirPath();
+        if(appDir.exists("saves")){
+
+        }
+        else{
+            appDir.mkdir("saves");
+        }
+        return QJsonObject();
 }

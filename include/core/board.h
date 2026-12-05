@@ -42,6 +42,12 @@ namespace Core {
                   ressources(r),
                   golden(g) {}
 
+            Shop(Pile& r, Pile& g, RessourceCard& r1, RessourceCard& r2, GoldenCard& g1, GoldenCard& g2) :
+                cardsRessource{std::make_unique<RessourceCard>(r1), std::make_unique<RessourceCard>(r2)},
+                cardsGolden{std::make_unique<GoldenCard>(g1), std::make_unique<GoldenCard>(g2)},
+                ressources(r),
+                golden(g) {}
+
             /**
              * Remplit les emplacements vides depuis les piles associées.
              * @return Aucun; les emplacements restent vides si leur pile est épuisée.

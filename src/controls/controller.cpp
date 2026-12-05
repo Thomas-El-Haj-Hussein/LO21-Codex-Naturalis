@@ -248,6 +248,9 @@ void Control::Controller::inform(Request r){
                     game.nextTurn();
                 }
                 break;
+            case Control::ActionType::Save:
+                game.toJson(r.saveLocation);
+                break;
     }
 }
 

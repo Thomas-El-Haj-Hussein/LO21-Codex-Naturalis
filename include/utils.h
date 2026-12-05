@@ -25,6 +25,7 @@ namespace Utils {
         ShowScore,   // score
         Help,        // aide
         Quit,        // quitter
+        Save,
         Invalid      // commande invalid
     };
 
@@ -70,6 +71,7 @@ namespace Utils {
         bool hasPosition = false;                         // ShowBoard : true si un centre de vue est donne dans position
         CardType drawFrom = Utils::CardType::Ressource;   // DrawCard : pile
         int drawSlot = 0;                                        // DrawCard : 0 = pioche, 1 ou 2 = carte visible
+        std::string saveLocation;
         std::string error;                                       // Invalid : message pour le joueur
     };
 }

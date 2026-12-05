@@ -13,6 +13,7 @@
 
 int main(int argc, char** argv){
 
+    QApplication app(argc, argv);
 
     for(int i=1; i<argc; i++){
         if(string(argv[i]) == "-e" || string(argv[i]) == "--editor")
@@ -28,8 +29,6 @@ int main(int argc, char** argv){
     }
     
     // QT
-
-    QApplication app(argc, argv);
 
     QMainWindow window;
     window.setWindowTitle("Codex Naturalis");

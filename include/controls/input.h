@@ -69,6 +69,10 @@ namespace Control {
         else if (w.size() == 1 && cmd == "score")    r.type = ActionType::ShowScore;
         else if (w.size() == 1 && cmd == "aide")     r.type = ActionType::Help;
         else if (w.size() == 1 && cmd == "quitter")  r.type = ActionType::Quit;
+        else if (w.size() == 2 && cmd == "sauvegarder"){
+            r.saveLocation = w[1];
+            r.type = ActionType::Save;
+        }
         else return invalid("Commande inconnue : " + cmd + ". Tape 'aide'.");
 
         return r;

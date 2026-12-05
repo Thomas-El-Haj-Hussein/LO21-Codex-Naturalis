@@ -87,5 +87,7 @@ namespace Core {
             }
             void givePoints(Player& p, int points);
             void nextTurn();
+
+            QJsonObject toJson(std::string& location) const;
         };
 }

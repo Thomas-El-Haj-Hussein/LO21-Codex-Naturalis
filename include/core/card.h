@@ -121,9 +121,11 @@ namespace Core {
             std::vector<std::unique_ptr<Card>> cards;
         public:
             Pile(CardType ct);
+            Pile() {};
             std::unique_ptr<Card> PickCard();
             void removeCardByName(QString name);
             void shuffle();
+            void addCard(Card& c) {cards.push_back(std::unique_ptr<Card>(c.clone()));}
             Card& ShowTopCard();
             unsigned int getCount();
             bool isEmpty(){return getCount() == 0;}
