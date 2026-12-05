@@ -26,7 +26,7 @@ namespace Control {
         const std::string& cmd = w[0];
 
         if (cmd == "poser") {
-            if (w.size() != 5) return invalid("Usage : poser <n° carte> <x> <y>");
+            if (w.size() != 4) return invalid("Usage : poser <n° carte> <x> <y>");
             try {
                 r.cardIndex = std::stoi(w[1]); //stoi convertit x et y en nombres
                 r.position = { std::stoi(w[2]), std::stoi(w[3]) };
@@ -56,6 +56,14 @@ namespace Control {
             }
             r.hasPosition = true;
             r.type = ActionType::ShowBoard;
+        }
+        else if (w.size() == 2 && cmd == "retourner"){
+            try {
+                r.cardIndex = std::stoi(w[1]);
+            } catch (...) {
+                return invalid("L'index doit être un entier");
+            }
+            r.type = ActionType::FlipCard;
         }
         else if (w.size() == 1 && cmd == "plateau")  r.type = ActionType::ShowBoard;
         else if (w.size() == 1 && cmd == "score")    r.type = ActionType::ShowScore;

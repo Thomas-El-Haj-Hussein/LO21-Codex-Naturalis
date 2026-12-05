@@ -49,6 +49,19 @@ Control::Controller::Controller(Core::Game& game)
     : game(game), currentPhase(Phase::Playing), placementSucceeded(false){
 }
 
+void Control::Controller::setupGame(){
+    game.getPile(CardType::Base).shuffle();
+    game.getPile(CardType::Golden).shuffle();
+    game.getPile(CardType::Ressource).shuffle();
+    game.getPile(CardType::Goal).shuffle();
+
+    for(auto it = game.getPlayers().begin(); it != game.getPlayers().end(); it++){
+        (*it).drawCardFromPile(game.getPile(CardType::Base));
+        (*it).drawCardFromPile(game.getPile(CardType::Ressource));
+        (*it).drawCardFromPile(game.getPile(CardType::Golden));
+    }
+}
+
 bool Control::Controller::canPlaceCard(const Core::Card& card,
                                        Core::Player& player,
                                        const Utils::Vector2i& position){
@@ -105,6 +118,7 @@ bool Control::Controller::canPlaceCard(const Core::Card& card,
 
 void Control::Controller::inform(Request r){
     View::ConsoleViewer& viewer = View::ConsoleViewer::getInstance();
+        Core::RessourceCard* _c = nullptr;
         switch(r.type){
             case Control::ActionType::Help:
                 viewer.clearScreen();
@@ -112,14 +126,14 @@ void Control::Controller::inform(Request r){
                 break;
             case Control::ActionType::ShowHand:
                 viewer.clearScreen();
-                viewer.printHand(game.getCurrentPlayibgPlayer());
+                viewer.printHand(game.getCurrentPlayingPlayer());
                 break;
             case Control::ActionType::ShowBoard:
                 viewer.clearScreen();
-                viewer.printBoard(game.getCurrentPlayibgPlayer());
+                viewer.printBoard(game.getCurrentPlayingPlayer());
                 break;
             case Control::ActionType::ShowScore:
-                viewer.showScore(game.getCurrentPlayibgPlayer());
+                viewer.showScore(game.getCurrentPlayingPlayer());
                 break;
             case Control::ActionType::Quit:
                 exit(0);
@@ -128,10 +142,35 @@ void Control::Controller::inform(Request r){
                 viewer.printMessage(r.error);
                 break;
             case Control::ActionType::PlayCard:
-                viewer.printMessage("La commande 'poser' n'est pas encore implémentée.");
+                _c = dynamic_cast<RessourceCard*>(game.getCurrentPlayingPlayer().getCardAtIndex(r.cardIndex));
+                if(_c){
+                    if(_c->getVisibleFace().isPlayable(game.getCurrentPlayingPlayer().getBoard())){
+                        const unsigned int score = _c->getVisibleFace().getScore(game.getCurrentPlayingPlayer().getBoard());
+                        if(game.getCurrentPlayingPlayer().playCardToBoard(*_c, r.position)){
+                            game.getCurrentPlayingPlayer().addScore(score);
+                        }
+                    }
+                    else{
+                        viewer.printMessage("Vous ne remplissez pas les conditions pour poser cette carte");
+                    }
+                }
+                break;
+            case Control::ActionType::FlipCard:
+                _c = dynamic_cast<RessourceCard*>(game.getCurrentPlayingPlayer().getCardAtIndex(r.cardIndex));
+                if(_c){
+                    _c->Flip();
+                    viewer.clearScreen();
+                    viewer.printHand(game.getCurrentPlayingPlayer());
+                }
+                else{
+                    viewer.printMessage("On ne peut pas retourner une Carte Objective.");
+                }
                 break;
             case Control::ActionType::DrawCard:
-                viewer.printMessage("La commande 'piocher' n'est pas encore implémentée.");
+                if(game.getCurrentPlayingPlayer().drawCardFromPile(game.getPile(r.drawFrom))){
+                    viewer.clearScreen();
+                    game.nextTurn();
+                }
                 break;
     }
 }
@@ -144,7 +183,7 @@ bool Control::Controller::placeCard(const Core::Card& card,
     }
 
     // L'adresse distingue le joueur actif des autres joueurs, même s'ils ont le même nom.
-    if(&player != &game.getCurrentPlayibgPlayer()){
+    if(&player != &game.getCurrentPlayingPlayer()){
         return false;
     }
 
@@ -223,7 +262,7 @@ bool Control::Controller::placeCard(const Core::Card& card,
 
 Control::Controller::PhaseTransitionResult Control::Controller::giveNextPhase(){
     // Vérifie qu'une partie active existe avant de modifier l'état de phase.
-    (void)game.getCurrentPlayibgPlayer();
+    (void)game.getCurrentPlayingPlayer();
 
     if(currentPhase == Phase::Playing){
         if(!placementSucceeded){

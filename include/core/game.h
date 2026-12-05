@@ -53,17 +53,38 @@ namespace Core {
                 }
             }
 
+            vector<Player>& getPlayers() {return players;}
+
             Player& getPlayer(const string& name);
             Player& getPlayer(const Player& player);
 
             // Retourne le joueur courant; signale explicitement qu'aucun joueur n'est présent.
-            Player& getCurrentPlayibgPlayer(){
+            Player& getCurrentPlayingPlayer(){
                 if(players.empty()){
                     throw std::logic_error("Aucun joueur n'a été ajouté à la partie.");
                 }
                 return players.at(playingIndex);
             }
 
+            Player& getCurrentPlayibgPlayer(){
+                return getCurrentPlayingPlayer();
+            }
+
+            Pile& getPile(CardType ct){
+                if(ct == CardType::Base){
+                    return basePile;
+                }
+                else if(ct == CardType::Ressource){
+                    return ressourcePile;
+                }
+                else if(ct == CardType::Golden){
+                    return goldenPile;
+                }
+                else if(ct == CardType::Goal){
+                    return objectivePile;
+                }
+                throw "Error";
+            }
             void givePoints(Player& p, int points);
             void nextTurn();
         };

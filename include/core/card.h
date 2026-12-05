@@ -94,6 +94,7 @@ namespace Core {
         public:
             GoldenCard(const QString& n, const Domaine& d, const FaceWithCondition& r) : RessourceCard(n,d,Face()){
                 recto = std::make_unique<FaceWithCondition>(r);
+                SetupAutoVerso();
             }
             GoldenCard() : RessourceCard() {};
 
