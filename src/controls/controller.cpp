@@ -134,7 +134,7 @@ void Control::Controller::inform(Request r){
                     // Exemple pour vérifier si les conditions en terme de ressources sont remplies
                     if(_c->getVisibleFace().isPlayable(game.getCurrentPlayingPlayer().getBoard())){
                         game.getCurrentPlayingPlayer().playCardToBoard(*_c, r.position);
-                        unsigned int score = _c->getVisibleFace().getScore(game.getCurrentPlayingPlayer().getBoard());
+                        unsigned int score = dynamic_cast<RessourceCard&>(game.getCurrentPlayingPlayer().getBoard().getCard(r.position)).getVisibleFace().getScore(game.getCurrentPlayingPlayer().getBoard());
                         game.getCurrentPlayingPlayer().addScore(score);
                     }
                     else{
