@@ -126,22 +126,27 @@ Utils::SlotPosition facingCorner(int dx, int dy) {
 
     std::vector<std::string> cardLines(const Core::RessourceCard& card) {
         using Utils::SlotPosition;
+        const bool golden = dynamic_cast<const Core::GoldenCard*>(&card) != nullptr;
+    const std::string border = golden ? "#===========#" : "+-----------+";
         const Core::Face& face =
     const_cast<Core::RessourceCard&>(card).getVisibleFace();
 
-        std::string name = card.getName().toStdString().substr(0, 11);
-        name.resize(11, ' ');  // complète avec des espaces
-
+        std::string name = card.getName().toStdString().substr(0, 6);
+        name.resize(6, ' ');  // complète avec des espaces
+        std::string center = "    ";
+        auto it = face.getBorders().find(SlotPosition::Center);
+        if (it != face.getBorders().end())
+            center = "[" + ressourceCode(it->second) + "]";
         std::vector<std::string> lines;
-        lines.push_back("+-----------+");
+        lines.push_back(border);
         lines.push_back("|" + corner(face, SlotPosition::TopLeft)
             + "   " + std::to_string(face.getScore()) + "   "
             + corner(face, SlotPosition::TopRight) + "|");
-        lines.push_back("|" + name + "|");
-        lines.push_back("|" + corner(face, SlotPosition::BottomLeft)
+            lines.push_back("|" + name + " " + center + "|");
+            lines.push_back("|" + corner(face, SlotPosition::BottomLeft)
             + "       "
             + corner(face, SlotPosition::BottomRight) + "|");
-        lines.push_back("+-----------+");
+        lines.push_back(border);
         return lines;
     }
     std::string centered(const std::string& s, size_t width) {
@@ -161,6 +166,13 @@ Utils::SlotPosition facingCorner(int dx, int dy) {
         lines.push_back("+ - - - - - +");
         return lines;
     }
+
+    void printLegend() {
+    std::cout << "Legende :\n"
+              << "  Ressources : Ve Vegetal | An Animal | Fo Fongique | In Insecte\n"
+              << "  Objets     : Pl Plume | En Encrier | Ma Manuscrit\n"
+              << "  Cartes     : -- coin vide | ## pas de coin | [..] centre | #===# doree\n";
+}
 }
 
 
@@ -213,7 +225,7 @@ void ConsoleViewer::printHand(const Core::Player& player) {
                   << std::string(14 - 5 - label.size(), ' ');
     }
     std::cout << "\n";
-    std::cout << "Legende : Ve Vegetal | An Animal | Fo Fongique | In Insecte | Pl Plume | En Encrier | Ma Manuscrit | -- coin vide | ## pas de coin\n";
+    printLegend();
 }
 
 void ConsoleViewer::showScore(const Core::Player& player) {
@@ -313,7 +325,7 @@ void ConsoleViewer::printBoard(const Core::Player& player, const Utils::Vector2i
         std::cout << "Vue partielle : x=" << minX << ".." << maxX << ", y=" << minY << ".." << maxY
                   << " (plateau : x=" << fullMinX << ".." << fullMaxX << ", y=" << fullMinY << ".." << fullMaxY
                   << ") - 'plateau <x> <y>' pour deplacer la vue\n";
-    std::cout << "Legende : Ve Vegetal | An Animal | Fo Fongique | In Insecte | Pl Plume | En Encrier | Ma Manuscrit | -- coin vide | ## pas de coin\n";
+    printLegend();
 }
 
 Control::Request ConsoleViewer::readRequest() {
