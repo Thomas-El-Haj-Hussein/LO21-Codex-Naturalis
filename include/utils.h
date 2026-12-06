@@ -72,5 +72,6 @@ namespace Utils {
         CardType drawFrom = Utils::CardType::Ressource;   // DrawCard : pile
         int drawSlot = 0;                                        // DrawCard : 0 = pioche, 1 ou 2 = carte visible
         std::string error;                                       // Invalid : message pour le joueur
+        std::string targetPlayer; // ShowHand / ShowBoard : joueur à consulter
     };
 }

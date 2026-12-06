@@ -46,15 +46,40 @@ namespace Control {
             }
             r.type = ActionType::DrawCard;
         }
-        else if (w.size() == 1 && cmd == "main")     r.type = ActionType::ShowHand;
-        else if (cmd == "plateau" && w.size() != 1) {
-            if (w.size() != 3) return invalid("Usage : plateau [<x> <y>]");
-            try {
-                r.position = { std::stoi(w[1]), std::stoi(w[2]) };
-            } catch (...) {
-                return invalid("La position doit etre deux nombres.");
+        else if (cmd == "main") {
+            if (w.size() > 2)
+                return invalid("Usage : main [nom_joueur]");
+
+            if (w.size() == 2)
+                r.targetPlayer = w[1];
+
+            r.type = ActionType::ShowHand;
+        }
+        else if (cmd == "plateau") {
+            if (w.size() == 2) {
+                r.targetPlayer = w[1];
             }
-            r.hasPosition = true;
+            else if (w.size() == 3) {
+                try {
+                    r.position = { std::stoi(w[1]), std::stoi(w[2]) };
+                    r.hasPosition = true;
+                } catch (...) {
+                    return invalid("Usage : plateau [nom_joueur] [x y]");
+                }
+            }
+            else if (w.size() == 4) {
+                r.targetPlayer = w[1];
+                try {
+                    r.position = { std::stoi(w[2]), std::stoi(w[3]) };
+                    r.hasPosition = true;
+                } catch (...) {
+                    return invalid("Usage : plateau [nom_joueur] [x y]");
+                }
+            }
+            else if (w.size() != 1) {
+                return invalid("Usage : plateau [nom_joueur] [x y]");
+            }
+
             r.type = ActionType::ShowBoard;
         }
         else if (cmd == "objectif") {

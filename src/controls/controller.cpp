@@ -287,16 +287,37 @@ void Control::Controller::inform(Request r){
             viewer.printHelp();
             break;
 
-        case Control::ActionType::ShowHand:
+        case Control::ActionType::ShowHand: {
             viewer.clearScreen();
-            viewer.printHand(game.getCurrentPlayingPlayer());
-            break;
 
-        case Control::ActionType::ShowBoard:
+            try {
+                Core::Player& player = r.targetPlayer.empty()
+                    ? game.getCurrentPlayingPlayer()
+                    : game.getPlayer(r.targetPlayer);
+
+                viewer.printHand(player);
+            }
+            catch (const char* error) {
+                viewer.printMessage(error); // À adapter selon les méthodes du Viewer
+            }
+            break;
+        }
+
+        case Control::ActionType::ShowBoard: {
             viewer.clearScreen();
-            viewer.printBoard(game.getCurrentPlayingPlayer());
-            break;
 
+            try {
+                Core::Player& player = r.targetPlayer.empty()
+                    ? game.getCurrentPlayingPlayer()
+                    : game.getPlayer(r.targetPlayer);
+
+                viewer.printBoard(player, r.hasPosition ? &r.position : nullptr);
+            }
+            catch (const char* error) {
+                viewer.printMessage(error); // À adapter selon les méthodes du Viewer
+            }
+            break;
+        }
         case Control::ActionType::ShowScore:
             viewer.showScore(game.getCurrentPlayingPlayer());
             break;
@@ -348,19 +369,36 @@ void Control::Controller::inform(Request r){
 
             break;
         }
-        case Control::ActionType::FlipCard:
-            _c = dynamic_cast<RessourceCard*>(
-                game.getCurrentPlayingPlayer().getCardAtIndex(r.cardIndex));
+        case Control::ActionType::FlipCard: {
+            if(setupState != SetupState::Complete
+                || currentPhase != Phase::Playing
+                || placementSucceeded){
+                viewer.printMessage("Impossible de retourner une carte pendant cette phase.");
+                break;
+            }
+
+            Core::Player& currentPlayer = game.getCurrentPlayingPlayer();
+
+            if(r.cardIndex <= 0
+                || static_cast<unsigned int>(r.cardIndex) > currentPlayer.getHandCount()){
+                viewer.printMessage("Index de carte invalide.");
+                break;
+            }
+
+            _c = dynamic_cast<Core::RessourceCard*>(
+                currentPlayer.getCardAtIndex(static_cast<unsigned int>(r.cardIndex)));
 
             if(_c){
                 _c->Flip();
                 viewer.clearScreen();
-                viewer.printHand(game.getCurrentPlayingPlayer());
+                viewer.printHand(currentPlayer);
             }
             else{
-                viewer.printMessage("On ne peut pas retourner une Carte Objective.");
+                viewer.printMessage("Cette carte ne peut pas être retournée.");
             }
+
             break;
+        }
 
         case Control::ActionType::DrawCard:{
 
