@@ -99,10 +99,21 @@ QJsonObject Board::toJson() const{
         QJsonObject card = it.value()->toJson();
         
         //Get the VisibleFace before saving it into card
-        card["visible"] = it.value()->getVisibleFace().toJson();
+        card["recto"] = it.value()->getVisibleFace().toJson(); // Override recto to the actual VisibleFace, we do not need hidded Face
 
         json.insert(coords,card);
     }
+
+    return json;
+}
+
+QJsonObject Shop::toJson() const{
+    QJsonObject json;
+
+    json["firstRessource"] = this->cardsRessource[0]->toJson();
+    json["secondRessource"] = this->cardsRessource[1]->toJson();
+    json["firstGolden"] = this->cardsGolden[0]->toJson();
+    json["secondGolden"] = this->cardsGolden[1]->toJson();
 
     return json;
 }

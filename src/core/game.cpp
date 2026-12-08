@@ -90,5 +90,9 @@ QJsonObject Game::toJson() const{
     }
 
     json["players"] = qplayers;
+    json["playing"] = (int)playingIndex; // The compilateur will handle it
+
+    json["shop"] = this->shop.toJson();
+
     return json;
 }
