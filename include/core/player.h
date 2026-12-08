@@ -15,7 +15,7 @@ namespace Core {
             unsigned int score;
             string name;
         public:
-            Player(const string& n) : name(n), score(0) {}
+            Player(const string& n) : name(n), score(0), secretObjective(nullptr) {}
             void setBoard(const Board& b){board = b;}
             Board& getBoard(){return board;}
             void addScore(unsigned int s){score += s;}

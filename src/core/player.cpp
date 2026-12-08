@@ -134,5 +134,9 @@ QJsonObject Player::toJson() const{
 
     json["hand"] = qhand;
 
+    if(secretObjective != nullptr){
+        json["secret"] = secretObjective->toJson();
+    }
+
     return json;
 }
