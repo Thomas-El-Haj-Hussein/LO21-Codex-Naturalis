@@ -13,6 +13,10 @@ namespace Utils {
         bool operator<(const Vector2i& other) const {
             return x < other.x || (x == other.x && y < other.y);
         }
+
+        std::string toString() const {
+            return std::to_string(x) + "," + std::to_string(y);
+        }
     };
 
     enum class ActionType {

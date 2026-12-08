@@ -116,3 +116,23 @@ bool Player::operator==(const Player& other){
         return false;
     }
 }
+
+QJsonObject Player::toJson() const{
+    QJsonObject json;
+    json["name"] = QString::fromStdString(this->name);
+    json["board"] = this->board.toJson();
+    json["score"] = QJsonValue((int)this->score); // Hope score don't get it's last bit to 1 due to the representation of negative integer !
+
+    QJsonObject qhand;
+
+    unsigned int i = 0;
+
+    for(auto it=hand.begin(); it != hand.end(); it++){
+        qhand.insert(QString::number(i), (*it)->toJson());
+        i++;
+    }
+
+    json["hand"] = qhand;
+
+    return json;
+}

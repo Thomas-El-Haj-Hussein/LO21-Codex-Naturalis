@@ -54,5 +54,8 @@ namespace Core {
             void setSecretObjective(ObjectiveCard& oc);
             ObjectiveCard& getSecretObjective(){return *secretObjective;}
             bool operator==(const Player& other);
+
+            QJsonObject toJson() const;
+            static Player fromJson(const QJsonObject json);
     };
 }

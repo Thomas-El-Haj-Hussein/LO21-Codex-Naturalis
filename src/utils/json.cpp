@@ -1,5 +1,7 @@
 #include "json.h"
+#include "game.h"
 #include <QCoreApplication>
+#include <QApplication>
 #include <QFile>
 #include <QDir>
 #include <QJsonDocument>
@@ -54,6 +56,7 @@ void JsonHandler::WriteCard(const Core::Card& c, const QString& name, const QStr
     }
     const QByteArray data = QJsonDocument(json).toJson(QJsonDocument::Indented);
     file.write(data);
+    file.close();
 }
 
 Core::Card* JsonHandler::ReadCard(const QString& name, const QString& pile) {
@@ -68,4 +71,25 @@ Core::Card* JsonHandler::ReadCard(const QString& name, const QString& pile) {
     if (type == "golden") return new Core::GoldenCard(Core::GoldenCard::fromJson(json));
     if (type == "ressource") return new Core::RessourceCard(Core::RessourceCard::fromJson(json));
     throw "Error";
+}
+
+
+void JsonHandler::WriteGame(const Core::Game& g, const string& location){
+    QDir appDir = QApplication::applicationDirPath();
+        if(appDir.exists("saves")){
+            
+        }
+        else{
+            appDir.mkdir("saves");
+        }
+
+        appDir.cd("saves");
+        QFile file(appDir.absolutePath().append("/").append(QString::fromStdString(location).append(".json"))); // May not work on every devices
+
+        file.open(QIODevice::WriteOnly | QIODevice::Truncate);
+        QJsonObject json = g.toJson();
+
+        const QByteArray data = QJsonDocument(json).toJson(QJsonDocument::Indented);
+        file.write(data);
+        file.close();
 }

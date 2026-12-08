@@ -1,7 +1,5 @@
 #include "game.h"
 #include "player.h"
-#include <QDir>
-#include <QApplication>
 
 using namespace Core;
 
@@ -78,13 +76,19 @@ void Game::nextTurn(){
     playingIndex = (playingIndex + 1) % players.size();
 }
 
-QJsonObject Game::toJson(std::string& location) const{
-        QDir appDir = QApplication::applicationDirPath();
-        if(appDir.exists("saves")){
+QJsonObject Game::toJson() const{
+    QJsonObject json;
+    json["base"] = this->basePile.toJson();
+    json["ressource"] = this->ressourcePile.toJson();
+    json["golden"] = this->goldenPile.toJson();
+    json["objective"] = this->objectivePile.toJson();
 
-        }
-        else{
-            appDir.mkdir("saves");
-        }
-        return QJsonObject();
+    QJsonObject qplayers;
+
+    for(auto it = players.begin(); it != players.end(); it++){
+        qplayers.insert(QString::fromStdString(it->getName()), it->toJson());
+    }
+
+    json["players"] = qplayers;
+    return json;
 }

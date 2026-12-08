@@ -6,6 +6,7 @@
 #include <memory>
 #include <stdexcept>
 #include <utility>
+#include "json.h"
 #include "consoleViewer.h"
 
 namespace {
@@ -249,7 +250,7 @@ void Control::Controller::inform(Request r){
                 }
                 break;
             case Control::ActionType::Save:
-                game.toJson(r.saveLocation);
+                Json::JsonHandler::getInstance()->WriteGame(game,r.saveLocation);
                 break;
     }
 }

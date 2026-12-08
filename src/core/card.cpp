@@ -277,3 +277,18 @@ void Pile::removeCardByName(QString name){
         cards.erase(search);
     }
 }
+
+QJsonObject Pile::toJson() const{
+    QJsonObject json;
+    QJsonObject qcards;
+    unsigned int i = 0;
+
+    json["type"] = cards.begin()->get()->toJson()["type"]; // Not proud of this, to much hardcoded value, Utils should be improved
+
+    for(auto it = cards.begin(); it != cards.end(); it++){
+        qcards.insert(QString::number(i),it->get()->toJson());
+        i++;
+    }
+    json["cards"] = qcards;
+    return json;
+}

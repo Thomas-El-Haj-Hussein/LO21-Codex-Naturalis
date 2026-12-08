@@ -87,3 +87,22 @@ const GoldenCard* Shop::getVisibleGoldenCard(std::size_t slot) const{
     }
     return cardsGolden[slot].get();
 }
+
+QJsonObject Board::toJson() const{
+    QJsonObject json;
+
+    QMap<Utils::Vector2i,RessourceCard*> qboard = QMap<Utils::Vector2i,RessourceCard*>(cards);
+
+    for(auto it = qboard.begin(); it != qboard.end(); it++){
+        // Maybe create a method in Vector2i to convert to QString
+        QString coords = QString::fromStdString(it.key().toString());
+        QJsonObject card = it.value()->toJson();
+        
+        //Get the VisibleFace before saving it into card
+        card["visible"] = it.value()->getVisibleFace().toJson();
+
+        json.insert(coords,card);
+    }
+
+    return json;
+}

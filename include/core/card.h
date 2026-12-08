@@ -129,6 +129,8 @@ namespace Core {
             Card& ShowTopCard();
             unsigned int getCount();
             bool isEmpty(){return getCount() == 0;}
+
+            QJsonObject toJson() const;
     };
 }
 

@@ -185,7 +185,8 @@ QJsonObject ScoreConditionWithPattern::toJson() const {
     QJsonObject patternJson;
     
     for (auto it = pattern.begin(); it != pattern.end(); ++it) {
-        QString keyStr = QString::number(static_cast<int>(it->first.x))+","+QString::number(static_cast<int>(it->first.y));
+        // Thanks to https://stackoverflow.com/questions/4338067/convert-stdstring-to-qstring
+        QString keyStr = QString::fromStdString(it->first.toString());
         int valueInt = static_cast<int>(it->second);
         patternJson.insert(keyStr, valueInt);
     }

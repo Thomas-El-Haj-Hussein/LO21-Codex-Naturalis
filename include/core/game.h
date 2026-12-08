@@ -3,6 +3,7 @@
 #include "board.h"
 #include <string>
 #include "utils.h"
+#include "player.h"
 #include <vector>
 #include <cstddef>
 #include <stdexcept>
@@ -88,6 +89,7 @@ namespace Core {
             void givePoints(Player& p, int points);
             void nextTurn();
 
-            QJsonObject toJson(std::string& location) const;
+            QJsonObject toJson() const;
+            static Game fromJson(const QJsonObject json);
         };
 }

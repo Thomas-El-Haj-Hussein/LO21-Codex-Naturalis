@@ -27,6 +27,9 @@ namespace Core {
             Card& getCard(Utils::Vector2i pos);
             map<Utils::Vector2i, RessourceCard*>& getCards(){return cards;}
             unsigned int getRessourceCount(Utils::Ressource ressource);
+
+            QJsonObject toJson() const;
+            //static Shop fromJson(const QJsonObject json);
     };
 
     class Shop {
@@ -76,5 +79,8 @@ namespace Core {
                 Il faut que le joueur passé en paramètre récupérer une carte qu'il choisi
                 Puis remettre une carte de la Pile associé (si il en reste dans la pile)
             */
+
+            QJsonObject toJson() const;
+            static Shop fromJson(const QJsonObject json);
     };
 }

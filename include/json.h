@@ -2,6 +2,10 @@
 #include "card.h"
 #include <QString>
 
+namespace Core {
+    class Game;
+}
+
 namespace Json {
     class JsonHandler{
         private:
@@ -15,5 +19,6 @@ namespace Json {
             static QString GetAssetsDirectory();
             static void WriteCard(const Core::Card& c, const QString& name, const QString& pile);
             static Core::Card* ReadCard(const QString& name, const QString& pile);
+            static void WriteGame(const Core::Game& g, const string& location);
         };
 }
