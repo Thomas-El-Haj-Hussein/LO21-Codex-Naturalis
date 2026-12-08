@@ -1,0 +1,19 @@
+{
+    "domaine": 3,
+    "name": "CCAA",
+    "recto": {
+        "borders": {
+            "1": 3,
+            "2": 2,
+            "3": 4,
+            "4": 1
+        },
+        "conditions": {
+            "1": 1,
+            "2": 2,
+            "3": 3
+        },
+        "score": 1
+    },
+    "type": "golden"
+}

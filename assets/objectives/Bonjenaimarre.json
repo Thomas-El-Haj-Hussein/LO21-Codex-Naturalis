@@ -1,0 +1,12 @@
+{
+    "name": "Bonjenaimarre",
+    "objective": {
+        "pattern": {
+            "0,0": 0,
+            "0,1": 1,
+            "1,1": 2
+        },
+        "score": 2
+    },
+    "type": "objective"
+}
