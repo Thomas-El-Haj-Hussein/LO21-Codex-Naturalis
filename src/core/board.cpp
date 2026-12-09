@@ -136,12 +136,12 @@ Board Board::fromJson(const QJsonObject json){
         Vector2i pos = Vector2i::fromString(it.key().toStdString());
         QJsonObject _c = it.value().toObject();
         if(_c["type"] == "ressource"){
-            RessourceCard r = RessourceCard::fromJson(_c);
-            board.addCard(pos, r);
+            RessourceCard* r = RessourceCard::fromJson(_c).clone();
+            board.addCard(pos, *r);
         }
         else if(_c["type"] == "golden"){
-            GoldenCard g = GoldenCard::fromJson(_c);
-            board.addCard(pos, g);
+            GoldenCard* g = GoldenCard::fromJson(_c).clone();
+            board.addCard(pos, *g);
         }
     }
 
