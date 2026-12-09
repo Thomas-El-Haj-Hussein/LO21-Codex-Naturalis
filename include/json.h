@@ -1,5 +1,7 @@
 #pragma once
 #include "card.h"
+#include "player.h"
+#include "game.h"
 #include <QString>
 
 namespace Core {
@@ -19,6 +21,7 @@ namespace Json {
             static QString GetAssetsDirectory();
             static void WriteCard(const Core::Card& c, const QString& name, const QString& pile);
             static Core::Card* ReadCard(const QString& name, const QString& pile);
+            static Core::Game* ReadGame(const QString& location);
             static void WriteGame(const Core::Game& g, const string& location);
         };
 }

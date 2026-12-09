@@ -17,6 +17,11 @@ namespace Utils {
         std::string toString() const {
             return std::to_string(x) + "," + std::to_string(y);
         }
+
+        static Vector2i fromString(std::string index) {
+            int i = index.find(',');
+            return {std::stoi(index.substr(0,i)), std::stoi(index.substr(i+1))};
+        }
     };
 
     enum class ActionType {

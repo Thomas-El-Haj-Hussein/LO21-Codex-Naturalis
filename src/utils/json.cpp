@@ -7,6 +7,7 @@
 #include <QJsonDocument>
 #include <QJsonParseError>
 #include <stdexcept>
+#include <iostream>
 
 using namespace Json;
 
@@ -92,4 +93,22 @@ void JsonHandler::WriteGame(const Core::Game& g, const string& location){
         const QByteArray data = QJsonDocument(json).toJson(QJsonDocument::Indented);
         file.write(data);
         file.close();
+}
+
+Core::Game* Json::JsonHandler::ReadGame(const QString& location){
+    QDir appDir = QApplication::applicationDirPath();
+        if(!appDir.exists("saves")){
+           return nullptr; 
+        }
+
+        appDir.cd("saves");
+        QFile file(appDir.absolutePath().append("/").append(location).append(".json"));
+        file.open(QIODevice::ReadOnly);
+
+        const QJsonDocument document = QJsonDocument::fromJson(file.readAll());
+        const QJsonObject json = document.object();
+
+        // Bellow the fun arrives
+
+        return new Core::Game(Core::Game::fromJson(json));
 }

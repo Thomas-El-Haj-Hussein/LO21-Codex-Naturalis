@@ -131,6 +131,7 @@ namespace Core {
             bool isEmpty(){return getCount() == 0;}
 
             QJsonObject toJson() const;
+            static Pile fromJson(const QJsonObject &json, Utils::CardType ct);
     };
 }
 

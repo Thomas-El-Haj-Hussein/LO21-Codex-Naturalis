@@ -292,3 +292,23 @@ QJsonObject Pile::toJson() const{
     json["cards"] = qcards;
     return json;
 }
+
+Pile Pile::fromJson(const QJsonObject &json, Utils::CardType ct){
+    Pile p;
+    for(auto it = json.begin(); it != json.end(); it++){
+        if(ct == Utils::CardType::Base || ct == Utils::CardType::Ressource){
+            RessourceCard r = RessourceCard::fromJson(it.value().toObject());
+            p.addCard(r);
+        }
+        else if(ct == Utils::CardType::Golden){
+            GoldenCard g = GoldenCard::fromJson(it.value().toObject());
+            p.addCard(g);
+        }
+        else if(ct == Utils::CardType::Goal){
+            ObjectiveCard o = ObjectiveCard::fromJson(it.value().toObject());
+            p.addCard(o);
+        }
+    }
+
+    return p;
+}

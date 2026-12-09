@@ -29,7 +29,7 @@ namespace Core {
             unsigned int getRessourceCount(Utils::Ressource ressource);
 
             QJsonObject toJson() const;
-            //static Shop fromJson(const QJsonObject json);
+            static Board fromJson(const QJsonObject json);
     };
 
     class Shop {
@@ -81,6 +81,6 @@ namespace Core {
             */
 
             QJsonObject toJson() const;
-            static Shop fromJson(const QJsonObject json);
+            static Shop fromJson(const QJsonObject json, Pile& ressource, Pile& dorure);
     };
 }

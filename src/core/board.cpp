@@ -1,5 +1,6 @@
 #include "board.h"
 #include <stdexcept>
+#include "json.h"
 
 using namespace Core;
 
@@ -97,6 +98,16 @@ QJsonObject Board::toJson() const{
         // Maybe create a method in Vector2i to convert to QString
         QString coords = QString::fromStdString(it.key().toString());
         QJsonObject card = it.value()->toJson();
+
+        if(dynamic_cast<Core::GoldenCard*>(*it)){
+            card["type"] = "golden";
+        }
+        else if(dynamic_cast<Core::RessourceCard*>(*it)){
+            card["type"] = "ressource";
+        }
+        else if(dynamic_cast<Core::ObjectiveCard*>(*it)){
+            card["type"] = "objective";
+        }
         
         //Get the VisibleFace before saving it into card
         card["recto"] = it.value()->getVisibleFace().toJson(); // Override recto to the actual VisibleFace, we do not need hidded Face
@@ -116,4 +127,32 @@ QJsonObject Shop::toJson() const{
     json["secondGolden"] = this->cardsGolden[1]->toJson();
 
     return json;
+}
+
+Board Board::fromJson(const QJsonObject json){
+    Board board;
+
+    for(auto it = json.begin(); it != json.end(); it++){
+        Vector2i pos = Vector2i::fromString(it.key().toStdString());
+        QJsonObject _c = it.value().toObject();
+        if(_c["type"] == "ressource"){
+            RessourceCard r = RessourceCard::fromJson(_c);
+            board.addCard(pos, r);
+        }
+        else if(_c["type"] == "golden"){
+            GoldenCard g = GoldenCard::fromJson(_c);
+            board.addCard(pos, g);
+        }
+    }
+
+    return board;
+}
+
+Shop Shop::fromJson(const QJsonObject json, Pile& r, Pile& d){
+    RessourceCard r1 = RessourceCard::fromJson(json.value("firstRessource").toObject());
+    RessourceCard r2 = RessourceCard::fromJson(json.value("secondRessource").toObject());
+    GoldenCard g1 = GoldenCard::fromJson(json.value("firstGolden").toObject());
+    GoldenCard g2 = GoldenCard::fromJson(json.value("secondGolden").toObject());
+    
+    return Shop(r,d,r1,r2,g1,g2);
 }

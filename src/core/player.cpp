@@ -128,7 +128,19 @@ QJsonObject Player::toJson() const{
     unsigned int i = 0;
 
     for(auto it=hand.begin(); it != hand.end(); it++){
-        qhand.insert(QString::number(i), (*it)->toJson());
+        QJsonObject _c = (*it)->toJson();
+        
+        if(dynamic_cast<Core::GoldenCard*>(*it)){
+            _c["type"] = "golden";
+        }
+        else if(dynamic_cast<Core::RessourceCard*>(*it)){
+            _c["type"] = "ressource";
+        }
+        else if(dynamic_cast<Core::ObjectiveCard*>(*it)){
+            _c["type"] = "objective";
+        }
+
+        qhand.insert(QString::number(i), _c);
         i++;
     }
 
@@ -139,4 +151,33 @@ QJsonObject Player::toJson() const{
     }
 
     return json;
+}
+
+Player Player::fromJson(const QJsonObject json){
+    Player player(json.value("name").toString().toStdString());
+    player.addScore(json.value("score").toInt());
+
+    QJsonObject qhand = json.value("hand").toObject();
+
+    for(auto it = qhand.begin(); it != qhand.end(); it++){
+        QJsonObject qcard = it.value().toObject();
+        if(qcard.value("type") == "ressource"){
+            RessourceCard _c = RessourceCard::fromJson(qcard);
+            player.addCardToHand(_c);
+        }
+        else if(qcard.value("type") == "golden"){
+            GoldenCard _c = GoldenCard::fromJson(qcard);
+            player.addCardToHand(_c);
+        }
+        else if(qcard.value("type") == "objective"){
+            ObjectiveCard _c = ObjectiveCard::fromJson(qcard);
+            player.addCardToHand(_c);
+        }
+    }
+
+    QJsonObject qboard = json.value("board").toObject();
+    Board board = Board::fromJson(qboard);
+    player.setBoard(board);
+
+    return player;
 }

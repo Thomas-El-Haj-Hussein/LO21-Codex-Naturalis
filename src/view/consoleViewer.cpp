@@ -9,6 +9,7 @@
 #include <iomanip>
 #include <limits>
 #include "controller.h"
+#include "json.h"
 
 using namespace View;
 
@@ -16,7 +17,7 @@ int ConsolerInitializer::displayMainMenu(){
     while(true){
         std::cout << "1. Commencer une partie (en cours d'implementation)" << std::endl;
         std::cout << "2. Commencer une partie contre l'ordinateur (pas implémenter)" << std::endl;
-        std::cout << "3. Charger une partie (pas implémenter)" << std::endl;
+        std::cout << "3. Charger une partie (en cours d'implementation, remonter les bugs svp)" << std::endl;
         std::cout << "4. Quitter" << std::endl;
         int choice = 0;
         if(!(std::cin >> choice)){
@@ -42,6 +43,13 @@ void ConsolerInitializer::run(){
     int choice = displayMainMenu();
     if(choice == 0 || choice == 4){
         return;
+    }
+
+    // Testing purpose
+    if(choice == 3){
+        Core::Game* game = Json::JsonHandler::getInstance()->ReadGame("test");
+        Control::Controller controller(*game);
+        Control::ConsoleInput ci(controller);
     }
 
     if(choice != 1){

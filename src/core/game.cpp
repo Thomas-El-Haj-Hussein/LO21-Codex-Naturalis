@@ -92,7 +92,35 @@ QJsonObject Game::toJson() const{
     json["players"] = qplayers;
     json["playing"] = (int)playingIndex; // The compilateur will handle it
 
+    json["commonObj1"] = this->commonObjective1.get()->toJson();
+    json["commonObj2"] = this->commonObjective2.get()->toJson();
+
+
     json["shop"] = this->shop.toJson();
 
     return json;
+}
+
+Game Game::fromJson(const QJsonObject json){
+    
+    QJsonObject qplayers = json.value("players").toObject();
+    vector<Player> _players;
+
+    std::size_t i = json.value("playing").toInt();
+ 
+    for(auto it = qplayers.begin(); it != qplayers.end(); it++){
+        _players.push_back(Player::fromJson(it.value().toObject()));
+    }
+
+    Pile _baseCards = Pile::fromJson(json.value("base").toObject().value("cards").toObject(), Utils::CardType::Base); // Not proud
+    Pile _ressourceCards = Pile::fromJson(json.value("ressource").toObject().value("cards").toObject(), Utils::CardType::Ressource);
+    Pile _goldenCards = Pile::fromJson(json.value("golden").toObject().value("cards").toObject(), Utils::CardType::Golden);
+    Pile _objectiveCards = Pile::fromJson(json.value("objective").toObject().value("cards").toObject(), Utils::CardType::Goal);
+
+    ObjectiveCard _commonObj1 = ObjectiveCard::fromJson(json.value("commonObj1").toObject());
+    ObjectiveCard _commonObj2 = ObjectiveCard::fromJson(json.value("commonObj2").toObject());
+
+    Shop shop = Shop::fromJson(json.value("shop").toObject(),_ressourceCards,_goldenCards);
+
+    return Game(_ressourceCards,_goldenCards,_objectiveCards,_baseCards,_commonObj1,_commonObj2,shop,_players,i);
 }
