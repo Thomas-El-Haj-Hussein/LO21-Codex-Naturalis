@@ -89,18 +89,30 @@ void Control::Controller::prepareObjectivesForCurrentPlayer(){
 
     // Affichage des deux objectifs proposés.
     View::ConsoleViewer& viewer = View::ConsoleViewer::getInstance();
-
     viewer.clearScreen();
-    viewer.printMessage("Joueur : " + players[objectivePlayerIndex].getName());
-    viewer.printMessage("Choisissez votre objectif secret :");
 
-    viewer.printMessage("Objectif 1 :");
-    viewer.printCard(*firstObjective);
+    // 1. Afficher les piles disponibles.
+    viewer.printPiles(
+        game.getPile(CardType::Ressource),
+        game.getPile(CardType::Golden),
+        game.getPile(CardType::Goal)
+    );
 
-    viewer.printMessage("Objectif 2 :");
-    viewer.printCard(*secondObjective);
+    // 2. Afficher les quatre cartes du Shop.
+    viewer.printMarket(
+        game.getVisibleRessourceCard(0),
+        game.getVisibleRessourceCard(1),
+        game.getVisibleGoldenCard(0),
+        game.getVisibleGoldenCard(1)
+    );
 
-    viewer.printMessage("Tapez : objectif 1 ou objectif 2");
+    // 3. Afficher les deux objectifs communs.
+    const auto commonObjectives = game.getCommonObjectives();
+
+    viewer.printCommonObjectives(
+        commonObjectives[0],
+        commonObjectives[1]
+    );
 }
 
 void Control::Controller::setupGame(){
@@ -271,6 +283,7 @@ void Control::Controller::inform(Request r){
     // Pendant la sélection, seules les commandes autorisées sont acceptées.
     if(choosingObjectives
         && r.type != ActionType::ChooseObjective
+        && r.type != ActionType::ShowHand
         && r.type != ActionType::Help
         && r.type != ActionType::Quit
         && r.type != ActionType::Invalid){
@@ -290,19 +303,96 @@ void Control::Controller::inform(Request r){
         case Control::ActionType::ShowHand: {
             viewer.clearScreen();
 
-            try {
-                Core::Player& player = r.targetPlayer.empty()
-                    ? game.getCurrentPlayingPlayer()
-                    : game.getPlayer(r.targetPlayer);
+            // Pendant la sélection des objectifs secrets.
+            if (choosingObjectives) {
+                auto& players = game.getPlayers();
 
-                viewer.printHand(player);
+                if (objectivePlayerIndex >= players.size()
+                    || !firstObjective || !secondObjective) {
+                    viewer.printMessage(
+                        "Impossible d'afficher les cartes proposées."
+                    );
+                    break;
+                }
+
+                // Joueur qui doit actuellement choisir son objectif.
+                Core::Player& selectingPlayer = players[objectivePlayerIndex];
+
+                // Vérifier que le joueur consulte uniquement ses propres cartes.
+                if (!r.targetPlayer.empty()
+                    && r.targetPlayer != selectingPlayer.getName()) {
+                    viewer.printMessage(
+                        "Vous ne pouvez consulter que vos propres cartes."
+                    );
+                    break;
+                }
+
+                // Afficher les 4 cartes jouables et les 2 objectifs proposés.
+                viewer.printInitialHandWithObjectives(
+                    selectingPlayer,
+                    *firstObjective,
+                    *secondObjective
+                );
+
+                break;
             }
-            catch (const char* error) {
-                viewer.printMessage(error); // À adapter selon les méthodes du Viewer
+
+            // Après l'initialisation : joueur courant.
+            Core::Player& currentPlayer = game.getCurrentPlayingPlayer();
+
+            if (!r.targetPlayer.empty()
+                && r.targetPlayer != currentPlayer.getName()) {
+                viewer.printMessage(
+                    "Vous ne pouvez consulter votre main que pendant votre tour."
+                );
+                break;
             }
+
+            // Afficher les 4 cartes jouables.
+            viewer.printHand(currentPlayer);
             break;
         }
+        case Control::ActionType::ShowSecretObjective: {
 
+            viewer.clearScreen();
+            if (setupState != SetupState::Complete) {
+                viewer.printMessage(
+                    "Votre objectif secret n'est pas encore disponible."
+                );
+                break;
+            }
+
+            Core::Player& currentPlayer = game.getCurrentPlayingPlayer();
+
+            try {
+                viewer.printSecretObjective(
+                    currentPlayer.getSecretObjective()
+                );
+            }
+            catch (const std::logic_error& error) {
+                viewer.printMessage(error.what());
+            }
+
+            break;
+        }
+        case Control::ActionType::ShowShop: {
+
+            if (setupState != SetupState::Complete) {
+                viewer.printMessage("Le marché sera disponible après l'initialisation de la partie.");
+                break;
+            }
+
+            viewer.clearScreen();
+
+            viewer.printMarket(
+                game.getVisibleRessourceCard(0),
+                game.getVisibleRessourceCard(1),
+                game.getVisibleGoldenCard(0),
+                game.getVisibleGoldenCard(1)
+            );
+
+            break;
+        }
         case Control::ActionType::ShowBoard: {
             viewer.clearScreen();
 
@@ -359,13 +449,44 @@ void Control::Controller::inform(Request r){
             }
 
             currentPlayer.addScore(score);
-
-            if(placementSucceeded){
+            if (placementSucceeded) {
                 const PhaseTransitionResult transition = giveNextPhase();
-                if(transition != PhaseTransitionResult::DrawingStarted){
+
+                if (transition != PhaseTransitionResult::DrawingStarted) {
                     viewer.printMessage("Impossible de passer à la phase de pioche.");
                 }
+                else {
+                    // Afficher les piles disponibles.
+                    viewer.printPiles(
+                        game.getPile(CardType::Ressource),
+                        game.getPile(CardType::Golden),
+                        game.getPile(CardType::Goal)
+                    );
+                    
+                    // Afficher les quatre cartes du Shop.
+                    viewer.printMarket(
+                        game.getVisibleRessourceCard(0),
+                        game.getVisibleRessourceCard(1),
+                        game.getVisibleGoldenCard(0),
+                        game.getVisibleGoldenCard(1)
+                    );
+                }
             }
+
+            break;
+        }
+        case Control::ActionType::ShowCommonObjectives: {
+            viewer.clearScreen();
+
+            const auto commonObjectives = game.getCommonObjectives();
+
+            viewer.printCommonObjectives(
+                commonObjectives[0],
+                commonObjectives[1],
+                "OBJECTIFS COMMUNS",
+                "Objectif 1",
+                "Objectif 2"
+            );
 
             break;
         }
@@ -400,17 +521,50 @@ void Control::Controller::inform(Request r){
             break;
         }
 
-        case Control::ActionType::DrawCard:{
+        case Control::ActionType::DrawCard: {
 
-            if(currentPhase != Phase::Drawing){
+            if (currentPhase != Phase::Drawing) {
                 viewer.printMessage("Vous devez poser une carte avant de piocher.");
                 break;
             }
 
-            if(game.getCurrentPlayingPlayer().drawCardFromPile(game.getPile(r.drawFrom))){
+            bool drawSucceeded = false;
+
+            if (r.drawSlot == 0) {
+                // Pioche directement depuis la pile.
+                drawSucceeded = game.getCurrentPlayingPlayer()
+                    .drawCardFromPile(game.getPile(r.drawFrom));
+            }
+            else if (r.drawSlot >= 1 && r.drawSlot <= 2
+                    && r.drawFrom == Utils::CardType::Ressource) {
+                // Prendre une carte Ressource du marché.
+                drawSucceeded = game.takeMarketRessourceCard(
+                    static_cast<std::size_t>(r.drawSlot - 1)
+                );
+            }
+            else if (r.drawSlot >= 1 && r.drawSlot <= 2
+                    && r.drawFrom == Utils::CardType::Golden) {
+                // Prendre une carte Dorée du marché.
+                drawSucceeded = game.takeMarketGoldenCard(
+                    static_cast<std::size_t>(r.drawSlot - 1)
+                );
+            }
+
+            if (drawSucceeded) {
 
                 viewer.clearScreen();
 
+                viewer.printPiles(
+                    game.getPile(CardType::Ressource),
+                    game.getPile(CardType::Golden),
+                    game.getPile(CardType::Goal)
+                );
+                viewer.printMarket(
+                    game.getVisibleRessourceCard(0),
+                    game.getVisibleRessourceCard(1),
+                    game.getVisibleGoldenCard(0),
+                    game.getVisibleGoldenCard(1)
+                );
                 // Passage au joueur suivant.
                 game.nextTurn();
 
@@ -419,7 +573,7 @@ void Control::Controller::inform(Request r){
                 placementSucceeded = false;
 
             }
-            else{
+            else {
                 viewer.printMessage("La pioche a échoué. Réessayez.");
             }
 

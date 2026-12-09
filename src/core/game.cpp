@@ -75,3 +75,18 @@ void Game::nextTurn(){
     playingIndex = (playingIndex + 1) % players.size();
     ++turnNumber;
 }
+bool Game::takeMarketRessourceCard(std::size_t slot) {
+    return shop.takeRessourceCard(slot, getCurrentPlayingPlayer());
+}
+
+bool Game::takeMarketGoldenCard(std::size_t slot) {
+    return shop.takeGoldenCard(slot, getCurrentPlayingPlayer());
+}
+
+const RessourceCard* Game::getVisibleRessourceCard(std::size_t slot) const {
+    return shop.getVisibleRessourceCard(slot);
+}
+
+const GoldenCard* Game::getVisibleGoldenCard(std::size_t slot) const {
+    return shop.getVisibleGoldenCard(slot);
+}

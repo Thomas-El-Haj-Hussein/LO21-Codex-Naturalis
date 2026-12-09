@@ -20,8 +20,11 @@ namespace Utils {
         PlayObjective, // utiliser <n°carte>, pensez à retirer tout autre card objective posséder
         ChooseObjective, // choisir un objectif secret : 1 ou 2
         FlipCard,    // retourner <n° carte>
-        DrawCard,    // piocher <ressource|doree> [1|2]
+        DrawCard,    // piocher <ressource|dorure> [1|2]
         ShowHand,    // main
+        ShowCommonObjectives,// objectifs
+        ShowSecretObjective, // objectif
+        ShowShop,    // marché
         ShowBoard,   // plateau
         ShowScore,   // score
         Help,        // aide

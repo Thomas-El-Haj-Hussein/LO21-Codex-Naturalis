@@ -173,7 +173,7 @@ ScoreConditionWithMultipleObject ScoreConditionWithMultipleObject::fromJson(cons
     ScoreConditionWithMultipleObject sc(
         static_cast<unsigned int>(json["score"].toInt()),
         static_cast<Utils::Ressource>(json["obj"].toInt()),
-        static_cast<unsigned int>(json["qunaity"].toInt())
+        static_cast<unsigned int>(json["quantity"].toInt())
     );
 
     return sc;

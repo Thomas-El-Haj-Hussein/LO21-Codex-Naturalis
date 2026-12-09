@@ -1,6 +1,6 @@
 #include "board.h"
 #include <stdexcept>
-
+#include "player.h"
 using namespace Core;
 
 unsigned int Board::getRessourceCount(Utils::Ressource ressource){
@@ -86,4 +86,27 @@ const GoldenCard* Shop::getVisibleGoldenCard(std::size_t slot) const{
         return nullptr;
     }
     return cardsGolden[slot].get();
+}
+bool Shop::takeRessourceCard(std::size_t slot, Player& player) {
+    if (slot >= 2 || !cardsRessource[slot]) {
+        return false;
+    }
+
+    player.addCardToHand(*cardsRessource[slot]);
+    cardsRessource[slot].reset();
+
+    initializeMarket();
+    return true;
+}
+
+bool Shop::takeGoldenCard(std::size_t slot, Player& player) {
+    if (slot >= 2 || !cardsGolden[slot]) {
+        return false;
+    }
+
+    player.addCardToHand(*cardsGolden[slot]);
+    cardsGolden[slot].reset();
+
+    initializeMarket();
+    return true;
 }

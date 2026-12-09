@@ -9,11 +9,11 @@ namespace Core {
     /*! \class Board
         \author None
         \brief A class that represent the board of a Player
-
         Use of map, QMap cast to save it
     */
 
     class Card;
+    class Player;
 
     class Board {
         private:
@@ -70,5 +70,11 @@ namespace Core {
                 Il faut que le joueur passé en paramètre récupérer une carte qu'il choisi
                 Puis remettre une carte de la Pile associé (si il en reste dans la pile)
             */
+            bool takeRessourceCard(std::size_t slot, Player& player);
+            bool takeGoldenCard(std::size_t slot, Player& player);
+
+
+
+
     };
 }

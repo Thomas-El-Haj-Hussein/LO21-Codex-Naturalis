@@ -36,15 +36,42 @@ namespace Control {
             r.type = ActionType::PlayCard;
         }
         else if (cmd == "piocher") {
-            if (w.size() < 2 || w.size() > 3) return invalid("Usage : piocher <ressource|doree> [1|2]");
-            if (w[1] == "ressource")  r.drawFrom = Utils::CardType::Ressource;
-            else if (w[1] == "doree") r.drawFrom = Utils::CardType::Golden;
-            else return invalid("La pile doit etre 'ressource' ou 'doree'.");
-            if (w.size() == 3) {
-                if (w[2] != "1" && w[2] != "2") return invalid("La carte visible doit etre 1 ou 2.");
-                r.drawSlot = std::stoi(w[2]);
-            }
+            if (w.size() != 2)
+                return invalid("Usage : piocher <ressource|dorure>");
+
+            if (w[1] == "ressource")
+                r.drawFrom = Utils::CardType::Ressource;
+            else if (w[1] == "dorure")
+                r.drawFrom = Utils::CardType::Golden;
+            else
+                return invalid("La pile doit etre 'ressource' ou 'dorure'.");
+
+            r.drawSlot = 0;
             r.type = ActionType::DrawCard;
+        }
+        else if (cmd == "shop") {
+            if (w.size() == 1) {
+                // Consulter le marché.
+                r.type = ActionType::ShowShop;
+            }
+            else if (w.size() == 3) {
+                // Prendre une carte visible du marché.
+                if (w[1] == "ressource")
+                    r.drawFrom = Utils::CardType::Ressource;
+                else if (w[1] == "dorure")
+                    r.drawFrom = Utils::CardType::Golden;
+                else
+                    return invalid("Choisissez 'ressource' ou 'dorure'.");
+
+                if (w[2] != "1" && w[2] != "2")
+                    return invalid("La carte du marche doit etre 1 ou 2.");
+
+                r.drawSlot = std::stoi(w[2]);
+                r.type = ActionType::DrawCard;
+            }
+            else {
+                return invalid("Usage : shop | shop <ressource|dorure> <1|2>");
+            }
         }
         else if (cmd == "main") {
             if (w.size() > 2)
@@ -83,14 +110,27 @@ namespace Control {
             r.type = ActionType::ShowBoard;
         }
         else if (cmd == "objectif") {
-            if (w.size() != 2)
-                return invalid("Usage : objectif <1|2>");
 
-            if (w[1] != "1" && w[1] != "2")
-                return invalid("Le choix doit être 1 ou 2.");
+            if (w.size() == 1) {
+                // Consulter son objectif secret.
+                r.type = ActionType::ShowSecretObjective;
+            }
+            else if (w.size() == 2) {
+                // Sélectionner un objectif pendant l'initialisation.
+                if (w[1] != "1" && w[1] != "2")
+                    return invalid("Le choix doit etre 1 ou 2.");
 
-            r.cardIndex = std::stoi(w[1]);
-            r.type = ActionType::ChooseObjective;
+                r.cardIndex = std::stoi(w[1]);
+                r.type = ActionType::ChooseObjective;
+            }
+            else {
+                return invalid("Usage : objectif [1|2]");
+            }
+        }else if (cmd == "objectifs") {
+            if (w.size() != 1)
+                return invalid("Usage : objectifs");
+
+            r.type = ActionType::ShowCommonObjectives;
         }
         else if (cmd == "flip") {
             if (w.size() != 2)

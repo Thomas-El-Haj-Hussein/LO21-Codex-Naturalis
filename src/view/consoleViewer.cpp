@@ -127,9 +127,9 @@ Utils::SlotPosition facingCorner(int dx, int dy) {
     std::vector<std::string> cardLines(const Core::RessourceCard& card) {
         using Utils::SlotPosition;
         const bool golden = dynamic_cast<const Core::GoldenCard*>(&card) != nullptr;
-    const std::string border = golden ? "#===========#" : "+-----------+";
-        const Core::Face& face =
-    const_cast<Core::RessourceCard&>(card).getVisibleFace();
+        const std::string border = golden ? "#===========#" : "+-----------+";
+            const Core::Face& face =
+        const_cast<Core::RessourceCard&>(card).getVisibleFace();
 
         std::string name = card.getName().toStdString().substr(0, 6);
         name.resize(6, ' ');  // complète avec des espaces
@@ -150,10 +150,54 @@ Utils::SlotPosition facingCorner(int dx, int dy) {
         return lines;
     }
     std::string centered(const std::string& s, size_t width) {
-    if (s.size() >= width) return s.substr(0, width);
-    size_t left = (width - s.size()) / 2;
-    return std::string(left, ' ') + s + std::string(width - s.size() - left, ' ');
-}
+        if (s.size() >= width) return s.substr(0, width);
+        size_t left = (width - s.size()) / 2;
+        return std::string(left, ' ') + s + std::string(width - s.size() - left, ' ');
+    }
+
+    
+    std::vector<std::string> cardBackLines(const Core::RessourceCard& card) {
+        using Utils::SlotPosition;
+
+        const bool golden =
+            dynamic_cast<const Core::GoldenCard*>(&card) != nullptr;
+
+        const std::string border = golden
+            ? "#===========#"
+            : "+-----------+";
+
+        // Lecture du véritable verso, sans retourner la carte.
+        const Core::Face& face = card.getFace(1);
+
+        std::string name = card.getName().toStdString().substr(0, 6);
+        name.resize(6, ' ');
+
+        std::string center = "    ";
+        auto it = face.getBorders().find(SlotPosition::Center);
+
+        if (it != face.getBorders().end()) {
+            center = "[" + ressourceCode(it->second) + "]";
+        }
+
+        std::vector<std::string> lines;
+
+        lines.push_back(border);
+
+        lines.push_back("|" + corner(face, SlotPosition::TopLeft)
+            + "   " + std::to_string(face.getScore()) + "   "
+            + corner(face, SlotPosition::TopRight) + "|");
+
+        lines.push_back("|" + name + " " + center + "|");
+
+        lines.push_back("|" + corner(face, SlotPosition::BottomLeft)
+            + "       "
+            + corner(face, SlotPosition::BottomRight) + "|");
+
+        lines.push_back(border);
+
+        return lines;
+    }
+
 
     // emplacement libre, avec sa position 
     std::vector<std::string> slotLines(const Utils::Vector2i& pos) {
@@ -171,8 +215,8 @@ Utils::SlotPosition facingCorner(int dx, int dy) {
     std::cout << "Legende :\n"
               << "  Ressources : Ve Vegetal | An Animal | Fo Fongique | In Insecte\n"
               << "  Objets     : Pl Plume | En Encrier | Ma Manuscrit\n"
-              << "  Cartes     : -- coin vide | ## pas de coin | [..] centre | #===# doree\n";
-}
+              << "  Cartes     : -- coin vide | ## pas de coin | [..] centre | #===# dorure\n";
+    }
 }
 
 
@@ -338,15 +382,328 @@ Control::Request ConsoleViewer::readRequest() {
     }
     return Control::parseCommand(line);
 }
+void ConsoleViewer::printPiles(Core::Pile& ressourcePile,
+                               Core::Pile& goldenPile,
+                               Core::Pile& objectivePile) {
 
+    std::vector<std::vector<std::string>> all;
+
+    // Pile Ressource
+    if (!ressourcePile.isEmpty()) {
+        const Core::Card& card = ressourcePile.ShowTopCard();
+        const auto* resourceCard =
+            dynamic_cast<const Core::RessourceCard*>(&card);
+
+        if (resourceCard)
+            all.push_back(cardBackLines(*resourceCard));
+    }
+
+    // Pile Or
+    if (!goldenPile.isEmpty()) {
+        const Core::Card& card = goldenPile.ShowTopCard();
+        const auto* goldenCard =
+            dynamic_cast<const Core::RessourceCard*>(&card);
+
+        if (goldenCard)
+            all.push_back(cardBackLines(*goldenCard));
+    }
+
+    // Pile Objectif : verso générique
+    if (!objectivePile.isEmpty()) {
+        all.push_back({
+            "+-----------+",
+            "|           |",
+            "|  OBJECTIF |",
+            "|     ?     |",
+            "+-----------+"
+        });
+    }
+
+    if (all.empty()) {
+        std::cout << "Toutes les piles sont vides.\n";
+        return;
+    }
+
+    std::cout << "\n========== PILES DISPONIBLES ==========\n";
+
+    for (size_t row = 0; row < 5; ++row) {
+        for (const auto& lines : all) {
+            std::cout << lines[row] << "   ";
+        }
+        std::cout << "\n";
+    }
+
+    std::cout << "Ressource : " << ressourcePile.getCount()
+              << " | Or : " << goldenPile.getCount()
+              << " | Objectif : " << objectivePile.getCount()
+              << "\n\n";
+}
+void ConsoleViewer::printMarket(
+    const Core::RessourceCard* resource1,
+    const Core::RessourceCard* resource2,
+    const Core::GoldenCard* golden1,
+    const Core::GoldenCard* golden2
+) {
+    std::vector<std::vector<std::string>> all;
+
+    const Core::RessourceCard* cards[] = {
+        resource1, resource2, golden1, golden2
+    };
+
+    for (const auto* card : cards) {
+        if (card)
+            all.push_back(cardLines(*card));
+        else
+            all.push_back({
+                "+-----------+",
+                "|           |",
+                "|   VIDE    |",
+                "|           |",
+                "+-----------+"
+            });
+    }
+
+    std::cout << "\n========== MARCHE DES CARTES ==========\n";
+
+    for (std::size_t row = 0; row < 5; ++row) {
+        for (const auto& lines : all)
+            std::cout << lines[row] << "   ";
+        std::cout << "\n";
+    }
+
+    std::cout << "     [R1]              [R2]              [D1]              [D2]\n";
+    std::cout << "   Ressource 1       Ressource 2        Dorure 1          Dorure 2\n\n";
+}
 void ConsoleViewer::printHelp() {
     std::cout << "Commandes :\n"
               << "  poser <n carte> <x> <y>   ex : poser 2 verso -1 1\n"
-              << "  piocher <ressource|doree> [1|2]         ex : piocher ressource\n"
+              << "  piocher <ressource|dorure> [1|2]         ex : piocher ressource\n"
+              << "  shop <ressource|dorure> <1|2>  prendre une carte du marche\n"
               << "  plateau [<x> <y>]                       ex : plateau 2 0 (vue autour de x=2, y=0)\n"
-              << "  main | score | aide | quitter\n";
+              << "  main | shop | score | aide | quitter\n";
 }
+void ConsoleViewer::printCommonObjectives(
+    const Core::ObjectiveCard* objective1,
+    const Core::ObjectiveCard* objective2,
+    const std::string& heading,
+    const std::string& label1,
+    const std::string& label2
+){
+    auto makeObjectiveLines = [](const Core::ObjectiveCard* objective) {
+        const std::string border = "+-----------+";
 
+        if (!objective) {
+            return std::vector<std::string>{
+                border,
+                "|           |",
+                "|   VIDE    |",
+                "|           |",
+                border
+            };
+        }
+
+        std::vector<std::string> lines;
+        const QJsonObject json = objective->toJson();
+        const QJsonObject condition = json.value("objective").toObject();
+
+        auto addLine = [&lines](const std::string& content) {
+            lines.push_back("|" + centered(content, 11) + "|");
+        };
+
+        // Première ligne : identifiant de la carte.
+        lines.push_back(border);
+        addLine(json.value("name").toString().toStdString());
+
+        // Objectif basé sur une quantité d'objets.
+        if (condition.contains("quantity") && condition.contains("obj")) {
+
+            const auto resource = static_cast<Utils::Ressource>(
+                condition.value("obj").toInt()
+            );
+
+            const int quantity = condition.value("quantity").toInt();
+
+            addLine("[" + ressourceCode(resource) + "] x"
+                    + std::to_string(quantity));
+        }
+
+        // Objectif basé sur un motif.
+        else if (condition.contains("pattern")) {
+
+            const QJsonObject pattern =
+                condition.value("pattern").toObject();
+
+            struct PatternCell {
+                int x;
+                int y;
+                std::string symbol;
+            };
+
+            std::vector<PatternCell> cells;
+
+            int minX = 0, maxX = 0;
+            int minY = 0, maxY = 0;
+            bool first = true;
+
+            auto domaineCode = [](int value) {
+                switch (static_cast<Utils::Domaine>(value)) {
+                    case Utils::Domaine::Champignon: return std::string("Fo");
+                    case Utils::Domaine::Animal:      return std::string("An");
+                    case Utils::Domaine::Insecte:     return std::string("In");
+                    case Utils::Domaine::Vegetal:     return std::string("Ve");
+                    default:                          return std::string("??");
+                }
+            };
+
+            for (auto it = pattern.constBegin();
+                 it != pattern.constEnd(); ++it) {
+
+                const QString key = it.key();
+                const int comma = key.indexOf(',');
+
+                if (comma < 0)
+                    continue;
+
+                bool okX = false;
+                bool okY = false;
+
+                const int x = key.left(comma).toInt(&okX);
+                const int y = key.mid(comma + 1).toInt(&okY);
+
+                if (!okX || !okY)
+                    continue;
+
+                if (first) {
+                    minX = maxX = x;
+                    minY = maxY = y;
+                    first = false;
+                }
+                else {
+                    minX = std::min(minX, x);
+                    maxX = std::max(maxX, x);
+                    minY = std::min(minY, y);
+                    maxY = std::max(maxY, y);
+                }
+
+                cells.push_back({
+                    x,
+                    y,
+                    domaineCode(it.value().toInt())
+                });
+            }
+
+            // Représentation du motif selon ses coordonnées.
+            if (!cells.empty()) {
+                for (int y = maxY; y >= minY; --y) {
+
+                    std::string row;
+
+                    for (int x = minX; x <= maxX; ++x) {
+                        if (x > minX)
+                            row += " ";
+
+                        std::string symbol = "  ";
+
+                        for (const auto& cell : cells) {
+                            if (cell.x == x && cell.y == y) {
+                                symbol = cell.symbol;
+                                break;
+                            }
+                        }
+
+                        row += symbol;
+                    }
+
+                    addLine(row);
+                }
+            }
+        }
+
+        // Autres types de conditions.
+        else if (condition.contains("onBorder")) {
+            addLine("BORDURE");
+        }
+        else if (condition.contains("objects")) {
+            addLine("COMBINAISON");
+        }
+        else if (condition.contains("obj")) {
+            const auto resource = static_cast<Utils::Ressource>(
+                condition.value("obj").toInt()
+            );
+            addLine("[" + ressourceCode(resource) + "]");
+        }
+
+        // Nombre de points.
+        addLine(std::to_string(condition.value("score").toInt()) + " PTS");
+
+        lines.push_back(border);
+
+        return lines;
+    };
+
+    auto first = makeObjectiveLines(objective1);
+
+    // Si le deuxième objectif est nul, afficher un seul objectif secret.
+    if (objective2 == nullptr) {
+        std::cout << "\n========== OBJECTIF SECRET ==========\n";
+
+        for (const auto& line : first) {
+            std::cout << line << "\n";
+        }
+
+        
+        return;
+    }
+
+    auto second = makeObjectiveLines(objective2);
+
+    const std::size_t height =
+        first.size() > second.size() ? first.size() : second.size();
+
+    // Aligner les deux cartes en conservant leurs bordures.
+    while (first.size() < height)
+        first.insert(first.end() - 1, "|           |");
+
+    while (second.size() < height)
+        second.insert(second.end() - 1, "|           |");
+
+    std::cout << "\n========== " << heading << " ==========\n";
+
+    for (std::size_t row = 0; row < height; ++row) {
+        std::cout << first[row] << "   " << second[row] << "\n";
+    }
+
+    std::cout << centered(label1, 13)
+          << "   "
+          << centered(label2, 13)
+          << "\n\n";
+}
+void ConsoleViewer::printInitialHandWithObjectives(
+    const Core::Player& player,
+    const Core::ObjectiveCard& objective1,
+    const Core::ObjectiveCard& objective2
+) {
+    // Afficher les quatre cartes jouables.
+    printHand(player);
+
+    // Afficher les deux objectifs proposés.
+    printCommonObjectives(
+        &objective1,
+        &objective2,
+        "OBJECTIFS SECRETS PROPOSES",
+        "Objectif 1",
+        "Objectif 2"
+    );
+
+    std::cout
+        << "Vous devez conserver un seul objectif.\n"
+        << "Tapez : objectif 1 ou objectif 2\n";
+}
+void ConsoleViewer::printSecretObjective(
+    const Core::ObjectiveCard& objective
+) {
+    printCommonObjectives(&objective, nullptr);
+}
 void ConsoleViewer::printMessage(const std::string& msg) {
     std::cout << msg << "\n";
 }

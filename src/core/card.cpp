@@ -166,7 +166,7 @@ Loader::CardDatabase::CardDatabase(){
         ressourceCards.push_back(static_cast<Core::RessourceCard*>(card));
     }
 
-    const QString pathGolden = "doree";
+    const QString pathGolden = "dorure";
     const QDir directoryGolden(QDir(Json::JsonHandler::GetAssetsDirectory())
         .filePath(pathGolden));
     for (const QFileInfo& file : directoryGolden.entryInfoList({"*.json"}, QDir::Files)) {

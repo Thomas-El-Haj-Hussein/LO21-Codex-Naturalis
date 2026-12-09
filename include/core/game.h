@@ -91,5 +91,10 @@ namespace Core {
             }
             void givePoints(Player& p, int points);
             void nextTurn();
+            bool takeMarketRessourceCard(std::size_t slot);
+            bool takeMarketGoldenCard(std::size_t slot);
+
+            const RessourceCard* getVisibleRessourceCard(std::size_t slot) const;
+            const GoldenCard* getVisibleGoldenCard(std::size_t slot) const;
         };
 }
