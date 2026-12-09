@@ -85,8 +85,8 @@ QJsonObject Game::toJson() const{
 
     QJsonObject qplayers;
 
-    for(auto it = players.begin(); it != players.end(); it++){
-        qplayers.insert(QString::fromStdString(it->getName()), it->toJson());
+    for(int i = 0; i < players.size(); i++){
+        qplayers.insert(QString::number(i),players.at(i).toJson());
     }
 
     json["players"] = qplayers;
