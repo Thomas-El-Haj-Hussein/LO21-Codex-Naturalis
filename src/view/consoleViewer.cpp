@@ -10,6 +10,9 @@
 #include <limits>
 #include "controller.h"
 #include "json.h"
+#include <QDir>
+#include <QApplication>
+#include <QString>
 
 using namespace View;
 
@@ -46,8 +49,29 @@ void ConsolerInitializer::run(){
     }
 
     // Testing purpose
+    string save_choice = "";
+    bool status = true;
     if(choice == 3){
-        Core::Game* game = Json::JsonHandler::getInstance()->ReadGame("test");
+        while(status){
+            QDir dir(QApplication::applicationDirPath().append("/").append("saves"));
+            QStringList saves = dir.entryList(QStringList() << "*.json");
+            for(auto it = saves.begin(); it != saves.end(); it++){
+                QFileInfo file = QFileInfo(dir.absolutePath().append("/").append(*it));
+                std::cout << "Sauvegarde : " << file.baseName().toStdString() << std::endl;
+            }
+            std::cout << "Vos choix (quitter pour sortir) (nom de la sauvegarde pour reprendre) : " << std::endl;
+            std::cin >> save_choice;
+            for(auto it = saves.begin(); it != saves.end(); it++){
+                if(save_choice == QFileInfo(dir.absolutePath().append("/").append(*it)).baseName().toStdString()){
+                    status = false;
+                    break;
+                }
+            }
+            if(save_choice == "quitter" || save_choice == "q"){
+                this->run();
+            }
+        }
+        Core::Game* game = Json::JsonHandler::getInstance()->ReadGame(QString::fromStdString(save_choice));
         Control::Controller controller(*game);
         Control::ConsoleInput ci(controller);
     }
@@ -352,6 +376,7 @@ void ConsoleViewer::printHelp() {
               << "  poser <n carte> <x> <y>   ex : poser 2 verso -1 1\n"
               << "  piocher <ressource|doree> [1|2]         ex : piocher ressource\n"
               << "  plateau [<x> <y>]                       ex : plateau 2 0 (vue autour de x=2, y=0)\n"
+              << "  sauvegarder <nom>\n"
               << "  main | score | aide | quitter\n";
 }
 
