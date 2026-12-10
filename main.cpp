@@ -10,9 +10,10 @@
 #include "consoleViewer.h"
 #include <string>
 #include <iostream>
+#include <qtViewer.h>
 
 int main(int argc, char** argv){
-
+    cout <<"help";
 
     for(int i=1; i<argc; i++){
         if(string(argv[i]) == "-e" || string(argv[i]) == "--editor")
@@ -26,15 +27,20 @@ int main(int argc, char** argv){
             return 0;
         }
     }
-    
+
     // QT
 
     QApplication app(argc, argv);
 
-    QMainWindow window;
+    QWidget window;
+
     window.setWindowTitle("Codex Naturalis");
-    window.resize(1280, 720);
-    window.show();
+    window.resize(800, 600);
+
+    QtView::QtViewer qt = QtView::QtViewer(&window);
+
+    qt.run();
+
 
     return app.exec();
 
