@@ -24,6 +24,7 @@ namespace Core {
         Shop shop;
         vector<Player> players;
         std::size_t playingIndex;
+        std::size_t turnNumber = 1;
         public:
             Game();
 
@@ -81,6 +82,9 @@ namespace Core {
                 }
                 return players.at(playingIndex);
             }
+            std::size_t getTurnNumber() const {
+                return turnNumber;
+            }
 
             Player& getCurrentPlayibgPlayer(){
                 return getCurrentPlayingPlayer();
@@ -103,6 +107,12 @@ namespace Core {
             }
             void givePoints(Player& p, int points);
             void nextTurn();
+
+            bool takeMarketRessourceCard(std::size_t slot);
+            bool takeMarketGoldenCard(std::size_t slot);
+
+            const RessourceCard* getVisibleRessourceCard(std::size_t slot) const;
+            const GoldenCard* getVisibleGoldenCard(std::size_t slot) const;
 
             QJsonObject toJson() const;
             static Game fromJson(const QJsonObject json);

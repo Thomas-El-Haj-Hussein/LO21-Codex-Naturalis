@@ -166,7 +166,7 @@ Loader::CardDatabase::CardDatabase(){
         ressourceCards.push_back(static_cast<Core::RessourceCard*>(card));
     }
 
-    const QString pathGolden = "doree";
+    const QString pathGolden = "dorure";
     const QDir directoryGolden(QDir(Json::JsonHandler::GetAssetsDirectory())
         .filePath(pathGolden));
     for (const QFileInfo& file : directoryGolden.entryInfoList({"*.json"}, QDir::Files)) {
@@ -246,12 +246,18 @@ Core::Pile::Pile(CardType ct){
 }
 
 std::unique_ptr<Card> Pile::PickCard(){
+    if(cards.empty()){
+        return nullptr;
+    }
     auto c = std::move(cards.back());
     cards.pop_back();
     return c;
 }
 
 Card& Pile::ShowTopCard(){
+    if(isEmpty()){
+        throw std::logic_error("La pile est vide.");
+    }
     return *(cards.back()).get();
 }
 
@@ -259,6 +265,14 @@ void Pile::shuffle(){
     std::random_device randomDevice;
     std::mt19937 rng(randomDevice());
     std::shuffle(std::begin(cards), std::end(cards), rng);
+}
+// retourner une carte sous la pile
+void Pile::addCardToBottom(std::unique_ptr<Card> card){
+    if(!card){
+        throw std::invalid_argument("Impossible d'ajouter une carte nulle dans la pile.");
+    }
+
+    cards.insert(cards.begin(), std::move(card));
 }
 
 unsigned int Pile::getCount(){

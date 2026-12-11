@@ -129,6 +129,8 @@ namespace Core {
             Card& ShowTopCard();
             unsigned int getCount();
             bool isEmpty(){return getCount() == 0;}
+            
+            void addCardToBottom(std::unique_ptr<Card> card);
 
             QJsonObject toJson() const;
             static Pile fromJson(const QJsonObject &json, Utils::CardType ct);

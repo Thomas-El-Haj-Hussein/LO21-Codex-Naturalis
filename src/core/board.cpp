@@ -1,6 +1,7 @@
 #include "board.h"
 #include <stdexcept>
 #include "json.h"
+#include "player.h"
 
 using namespace Core;
 
@@ -155,4 +156,28 @@ Shop Shop::fromJson(const QJsonObject json, Pile& r, Pile& d){
     GoldenCard g2 = GoldenCard::fromJson(json.value("secondGolden").toObject());
     
     return Shop(r,d,r1,r2,g1,g2);
+}
+
+bool Shop::takeRessourceCard(std::size_t slot, Player& player) {
+    if (slot >= 2 || !cardsRessource[slot]) {
+        return false;
+    }
+
+    player.addCardToHand(*cardsRessource[slot]);
+    cardsRessource[slot].reset();
+
+    initializeMarket();
+    return true;
+}
+
+bool Shop::takeGoldenCard(std::size_t slot, Player& player) {
+    if (slot >= 2 || !cardsGolden[slot]) {
+        return false;
+    }
+
+    player.addCardToHand(*cardsGolden[slot]);
+    cardsGolden[slot].reset();
+
+    initializeMarket();
+    return true;
 }

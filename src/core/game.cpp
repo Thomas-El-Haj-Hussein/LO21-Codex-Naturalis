@@ -66,14 +66,14 @@ void Game::givePoints(Player& p, int points){
     }
 }
 
-void Game::nextTurn(){
+
     // Sans joueur, il n'y a pas de tour à avancer.
+void Game::nextTurn(){
     if(players.empty()){
         return;
     }
-
-    // L'indice reste stable même si l'ajout d'un joueur réalloue le vector.
     playingIndex = (playingIndex + 1) % players.size();
+    ++turnNumber;
 }
 
 QJsonObject Game::toJson() const{
@@ -123,4 +123,19 @@ Game Game::fromJson(const QJsonObject json){
     Shop shop = Shop::fromJson(json.value("shop").toObject(),_ressourceCards,_goldenCards);
 
     return Game(_ressourceCards,_goldenCards,_objectiveCards,_baseCards,_commonObj1,_commonObj2,shop,_players,i);
+}
+bool Game::takeMarketRessourceCard(std::size_t slot) {
+    return shop.takeRessourceCard(slot, getCurrentPlayingPlayer());
+}
+
+bool Game::takeMarketGoldenCard(std::size_t slot) {
+    return shop.takeGoldenCard(slot, getCurrentPlayingPlayer());
+}
+
+const RessourceCard* Game::getVisibleRessourceCard(std::size_t slot) const {
+    return shop.getVisibleRessourceCard(slot);
+}
+
+const GoldenCard* Game::getVisibleGoldenCard(std::size_t slot) const {
+    return shop.getVisibleGoldenCard(slot);
 }

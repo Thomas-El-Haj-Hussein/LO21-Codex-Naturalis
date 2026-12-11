@@ -27,9 +27,13 @@ namespace Utils {
     enum class ActionType {
         PlayCard,    // poser <n° carte> <x> <y>
         PlayObjective, // utiliser <n°carte>, pensez à retirer tout autre card objective posséder
+        ChooseObjective, // choisir un objectif secret : 1 ou 2
         FlipCard,    // retourner <n° carte>
-        DrawCard,    // piocher <ressource|doree> [1|2]
+        DrawCard,    // piocher <ressource|dorure> [1|2]
         ShowHand,    // main
+        ShowCommonObjectives,// objectifs
+        ShowSecretObjective, // objectif
+        ShowShop,    // marché
         ShowBoard,   // plateau
         ShowScore,   // score
         Help,        // aide
@@ -82,5 +86,6 @@ namespace Utils {
         int drawSlot = 0;                                        // DrawCard : 0 = pioche, 1 ou 2 = carte visible
         std::string saveLocation;
         std::string error;                                       // Invalid : message pour le joueur
+        std::string targetPlayer; // ShowHand / ShowBoard : joueur à consulter
     };
 }

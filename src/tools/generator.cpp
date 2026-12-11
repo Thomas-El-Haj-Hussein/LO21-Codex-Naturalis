@@ -343,7 +343,7 @@ Tools::CardGenerator::CardGenerator(){
                         Core::GoldenCard new_card(QString::fromStdString(name),
                                                       static_cast<Utils::Domaine>(kingdom),front);
             
-                        Json::JsonHandler::getInstance()->WriteCard(new_card,QString::fromStdString(name), "doree");
+                        Json::JsonHandler::getInstance()->WriteCard(new_card,QString::fromStdString(name), "dorure");
 
                         cout << "\nCard "<<name<<" created successfully! Returning to menu...\n";
                         

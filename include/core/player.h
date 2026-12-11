@@ -5,6 +5,7 @@
 #include <string>
 #include <memory>
 
+
 namespace Core {
 
     class Player {
@@ -15,7 +16,9 @@ namespace Core {
             unsigned int score;
             string name;
         public:
-            Player(const string& n) : name(n), score(0), secretObjective(nullptr) {}
+
+            Player(const string& n): hand(),secretObjective(nullptr),board(),score(0),name(n) {}
+
             void setBoard(const Board& b){board = b;}
             Board& getBoard(){return board;}
             void addScore(unsigned int s){score += s;}
@@ -52,7 +55,13 @@ namespace Core {
              */
             bool removeCardFromHand(const string& name);
             void setSecretObjective(ObjectiveCard& oc);
-            ObjectiveCard& getSecretObjective(){return *secretObjective;}
+            ObjectiveCard& getSecretObjective(){
+                if(secretObjective == nullptr){
+                    throw std::logic_error("Aucun objectif secret attribué.");
+                }
+
+                return *secretObjective;
+            }
             bool operator==(const Player& other);
 
             QJsonObject toJson() const;

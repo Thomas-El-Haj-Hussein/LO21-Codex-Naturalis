@@ -5,7 +5,7 @@
 #include <iostream>
 #include <memory>
 #include <vector>
-
+#include <cstddef>
 namespace Control {
 
     using namespace Core;
@@ -48,6 +48,16 @@ namespace Control {
                 bool placed = false;
             };
             std::vector<StarterState> starterStates;
+            // Gestion de la sélection des objectifs secrets.
+            bool choosingObjectives = false;//empêche les joueurs de jouer avant la fin de la sélection.
+            std::size_t objectivePlayerIndex = 0;
+
+            std::unique_ptr<ObjectiveCard> firstObjective;
+            std::unique_ptr<ObjectiveCard> secondObjective;
+
+            // Conserve la propriété des objectifs choisis pendant la partie.
+            std::vector<std::unique_ptr<ObjectiveCard>> chosenObjectives;
+            void prepareObjectivesForCurrentPlayer();
 
         public:
             /**
