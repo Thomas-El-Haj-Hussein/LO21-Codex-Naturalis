@@ -31,7 +31,7 @@ namespace Core {
             // Due to uniq ptr (smart pointer) one pointer cannot be assigned which destroy the default constructor recopie
             // Thus we need to move property to Game with std::move
             // Constructor used to load a Game ! Because everything is moved don't call them afterward directly
-            Game(Pile& rp, Pile& gp, Pile& op, Pile& bp, ObjectiveCard& common1, ObjectiveCard& common2, Shop& s, vector<Player>& p, std::size_t index)
+            Game(Pile& rp, Pile& gp, Pile& op, Pile& bp, ObjectiveCard& common1, ObjectiveCard& common2, Shop& s, vector<Player>& p, std::size_t index, std::size_t turn)
             :   ressourcePile(std::move(rp)),
                 goldenPile(std::move(gp)),
                 objectivePile(std::move(op)),
@@ -40,7 +40,8 @@ namespace Core {
                 commonObjective2(std::make_unique<ObjectiveCard>(std::move(common2))),
                 shop(std::move(s)),
                 players(p),
-                playingIndex(index)
+                playingIndex(index),
+                turnNumber(turn)
                 {}
 
             /**

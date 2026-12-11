@@ -83,6 +83,8 @@ QJsonObject Game::toJson() const{
     json["golden"] = this->goldenPile.toJson();
     json["objective"] = this->objectivePile.toJson();
 
+    json["turn"] = (int)turnNumber;
+
     QJsonObject qplayers;
 
     for(int i = 0; i < players.size(); i++){
@@ -107,6 +109,7 @@ Game Game::fromJson(const QJsonObject json){
     vector<Player> _players;
 
     std::size_t i = json.value("playing").toInt();
+    std::size_t t = json.value("turn").toInt();
  
     for(auto it = qplayers.begin(); it != qplayers.end(); it++){
         _players.push_back(Player::fromJson(it.value().toObject()));
@@ -122,7 +125,7 @@ Game Game::fromJson(const QJsonObject json){
 
     Shop shop = Shop::fromJson(json.value("shop").toObject(),_ressourceCards,_goldenCards);
 
-    return Game(_ressourceCards,_goldenCards,_objectiveCards,_baseCards,_commonObj1,_commonObj2,shop,_players,i);
+    return Game(_ressourceCards,_goldenCards,_objectiveCards,_baseCards,_commonObj1,_commonObj2,shop,_players,i,t);
 }
 bool Game::takeMarketRessourceCard(std::size_t slot) {
     return shop.takeRessourceCard(slot, getCurrentPlayingPlayer());

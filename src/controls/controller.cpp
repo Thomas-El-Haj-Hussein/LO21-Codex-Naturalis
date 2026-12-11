@@ -266,9 +266,7 @@ bool Control::Controller::canPlaceCard(const Core::Card& card,
             return false;
         }
 
-        // Le test sur une copie détecte un coin déjà offusqué sans modifier le plateau.
-        std::unique_ptr<Core::Face> faceCopy = visibleFace.clone();
-        if(!faceCopy->AddNeightboorCard(neighbor.corner)){
+        if(!visibleFace.hasFreeBorder(neighbor.corner)){
             return false;
         }
     }
@@ -756,9 +754,7 @@ bool Control::Controller::placeCard(const Core::Card& card,
 
     // L'offuscation n'a lieu qu'après la pose réussie.
     for(std::size_t i = 0; i < coveredCount; ++i){
-        if(!coveredNeighbors[i].card->getVisibleFace().AddNeightboorCard(coveredNeighbors[i].corner)){
-            throw std::logic_error("Un coin voisin validé n'a pas pu être offusqué après la pose.");
-        }
+        coveredNeighbors[i].card->getVisibleFace().AddNeightboorCard(coveredNeighbors[i].corner);
     }
 
     if(isStarter){

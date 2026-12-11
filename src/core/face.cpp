@@ -12,18 +12,10 @@ void Face::AddSlot(Utils::SlotPosition sp, Utils::Ressource r) {
     this->borders[sp] = r;
 }
 
-bool Face::AddNeightboorCard(Utils::SlotPosition sp){
-    if(borders.find(sp) == borders.end()){
-        return false;
+void Face::AddNeightboorCard(Utils::SlotPosition sp){
+    if(Face::hasFreeBorder(sp)){
+        neightboors.push_back(sp);
     }
-    for(auto it = neightboors.begin(); it != neightboors.end(); it++)
-    {
-        if((*it) == sp){
-            return false;
-        }
-    }
-    neightboors.push_back(sp);
-    return true;
 }
 
 unsigned int Face::getRessourceCount(Utils::Ressource ressource){
@@ -55,6 +47,21 @@ bool FaceWithCondition::isPlayable(Board& board){
             return false;
         }
     }
+    return true;
+}
+
+bool Face::hasFreeBorder(Utils::SlotPosition sp){
+    if(borders.find(sp) == borders.end()){
+        return false;
+    }
+
+    for(auto it = neightboors.begin(); it != neightboors.end(); it++)
+    {
+        if((*it) == sp){
+            return false;
+        }
+    }
+
     return true;
 }
 

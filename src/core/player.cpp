@@ -173,6 +173,10 @@ Player Player::fromJson(const QJsonObject json){
         }
     }
 
+    if(json.value("secret").isObject()){
+        player.secretObjective = ObjectiveCard::fromJson(json.value("secret").toObject()).clone();
+    }
+
     QJsonObject qboard = json.value("board").toObject();
     Board board = Board::fromJson(qboard);
     player.setBoard(board);
