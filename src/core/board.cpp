@@ -28,10 +28,8 @@ void Board::addObjectiveCard(ObjectiveCard& card){
 }
 
 bool Board::doesCardExist(Utils::Vector2i pos){
-    if(cards[pos]){
-        return true;
-    }
-    return false;
+    const auto it = cards.find(pos);
+    return it != cards.end() && it->second != nullptr;
 }
 
 Card& Board::getCard(Utils::Vector2i pos){

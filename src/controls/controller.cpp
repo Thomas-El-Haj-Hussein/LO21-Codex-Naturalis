@@ -214,42 +214,59 @@ void Control::Controller::inform(Request r){
 
             if(currentPlayer.getPhase() == Utils::Phase::ChoseObjectif){
                 if(canPlaceCard(*selectedCard,currentPlayer)){
-
+                    auto* objectiveCard = dynamic_cast<Core::ObjectiveCard*>(selectedCard);
+                    placeCard(*objectiveCard, currentPlayer);
+                    const std::vector<Core::Card*> hand = currentPlayer.getHand();
+                    for(const Core::Card* card : hand){
+                        if(dynamic_cast<const Core::ObjectiveCard*>(card)){
+                            currentPlayer.removeCardFromHand(card->getName().toStdString());
+                        }
+                    }
+                    currentPlayer.switchPhase(Utils::Phase::ChoseStarter);
+                }
+                else{
+                    viewer.printMessage("[OBJECTIF] : Vous devez poser votre objectif");
+                    break;
                 }
             }
             else if(currentPlayer.getPhase() == Utils::Phase::ChoseStarter){
-
+                if(canPlaceCard(*selectedCard,currentPlayer,r.position,ConcretePlacementStarter())){
+                    auto* ressourceCard = dynamic_cast<Core::RessourceCard*>(selectedCard);
+                    const unsigned int score = ressourceCard->getVisibleFace().getScore(currentPlayer.getBoard());
+                    if(placeCard(*ressourceCard, currentPlayer, r.position)){
+                        currentPlayer.addScore(score);
+                    }
+                    currentPlayer.switchPhase(Utils::Phase::Playing);
+                }
+                else{
+                    viewer.printMessage("[STARTER] : Vous devez poser votre starter en 0 0");
+                    break;
+                }
             }
             else if(currentPlayer.getPhase() == Utils::Phase::Playing){
-
+                if(canPlaceCard(*selectedCard,currentPlayer,r.position,ConcretePlacementNeighbor())){
+                    auto* ressourceCard = dynamic_cast<Core::RessourceCard*>(selectedCard);
+                    if(ressourceCard->getVisibleFace().isPlayable(currentPlayer.getBoard())){
+                        const unsigned int score = ressourceCard->getVisibleFace().getScore(currentPlayer.getBoard());
+                        if(placeCard(*ressourceCard, currentPlayer, r.position)){
+                            currentPlayer.addScore(score);
+                            currentPlayer.switchPhase(Utils::Phase::Drawing);
+                        }
+                    }
+                    else{
+                        viewer.printMessage("[JEU] : Vous n'avez pas les ressources nécessaires");
+                        break;
+                    }
+                }
+                else{
+                    viewer.printMessage("[JEU] : Placement non valide");
+                    break;
+                }
             }
             else if(currentPlayer.getPhase() == Utils::Phase::Drawing){
                 viewer.printMessage("[JEU] : Vous devez piocher, tapez 'aide'");
                 break;
             }
-
-            unsigned int score = 0;
-
-            if(auto* resourceCard = dynamic_cast<Core::RessourceCard*>(selectedCard)){
-                score = resourceCard->getVisibleFace().getScore(currentPlayer.getBoard());
-            }
-
-            bool placed = false;
-            if(auto* objectiveCard = dynamic_cast<Core::ObjectiveCard*>(selectedCard)){
-                placed = placeCard(*objectiveCard, currentPlayer);
-            }
-            else if(auto* ressourceCard = dynamic_cast<Core::RessourceCard*>(selectedCard)){
-                placed = placeCard(*ressourceCard, currentPlayer, r.position);
-            }
-
-            if(!placed){
-
-                viewer.printMessage("Placement refusé : la carte, la position ou les règles de pose ne sont pas valides.");
-                break;
-            }
-
-            currentPlayer.addScore(score);
-
 
             break;
         }
@@ -271,7 +288,7 @@ void Control::Controller::inform(Request r){
                 viewer.printHand(currentPlayer);
             }
             else{
-                viewer.printMessage("Cette carte ne peut pas être retournée.");
+                viewer.printMessage("[ERREUR] : Cette carte ne peut pas être retournée.");
             }
 
             break;
@@ -280,7 +297,7 @@ void Control::Controller::inform(Request r){
         case Control::ActionType::DrawCard: {
 
             if (game.getCurrentPlayingPlayer().getPhase() != Phase::Drawing) {
-                viewer.printMessage("Vous devez poser une carte avant de piocher.");
+                viewer.printMessage("[JEU] : Vous devez poser une carte avant de piocher.");
                 break;
             }
 
@@ -310,22 +327,8 @@ void Control::Controller::inform(Request r){
 
                 viewer.clearScreen();
 
-                viewer.printPiles(
-                    game.getPile(CardType::Ressource),
-                    game.getPile(CardType::Golden),
-                    game.getPile(CardType::Goal)
-                );
-                viewer.printMarket(
-                    game.getVisibleRessourceCard(0),
-                    game.getVisibleRessourceCard(1),
-                    game.getVisibleGoldenCard(0),
-                    game.getVisibleGoldenCard(1)
-                );
-                // Passage au joueur suivant.
-                game.nextTurn();
-
-                // Réinitialisation pour le nouveau tour.
                 game.getCurrentPlayingPlayer().switchPhase(Phase::Playing);
+                game.nextTurn();
 
             }
             else {
