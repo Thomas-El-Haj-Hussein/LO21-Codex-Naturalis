@@ -261,8 +261,8 @@ bool Control::Controller::canPlaceCard(const Core::Card& card,
         const auto& borders = visibleFace.getBorders();
         const auto cornerIt = borders.find(neighbor.corner);
 
-        // Un coin absent ou explicitement vide ne peut pas être recouvert.
-        if(cornerIt == borders.end() || cornerIt->second == Utils::Ressource::Empty){
+        // Un coin absent ne peut être recouvert
+        if(cornerIt == borders.end()){
             return false;
         }
 
@@ -713,14 +713,8 @@ bool Control::Controller::placeCard(const Core::Card& card,
         return false;
     }
 
-    if(const auto* goldenCard = dynamic_cast<const Core::GoldenCard*>(selectedCard)){
-        // La condition d'une carte dorée est portée par son recto, quelle que soit son orientation.
-        std::unique_ptr<Core::Face> rectoCopy = goldenCard->getFace(0).clone();
-        if(!rectoCopy->isPlayable(player.getBoard())){
-            return false;
-        }
-    } else if(!selectedCard->getVisibleFace().isPlayable(player.getBoard())){
-        // Les autres cartes conservent la vérification de leur face actuellement visible.
+    // Les conditions ne sont pas atteintes
+    if(!selectedCard->getVisibleFace().isPlayable(player.getBoard())){
         return false;
     }
 
