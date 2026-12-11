@@ -620,8 +620,8 @@ void ConsoleViewer::printMarket(
 }
 void ConsoleViewer::printHelp() {
     std::cout << "Commandes :\n"
-              << "  poser <n carte> <x> <y>   ex : poser 2 verso -1 1\n"
-              << "  piocher <ressource|dorure> [1|2]         ex : piocher ressource\n"
+              << "  poser <n carte> <x=0> <y=0> (valeur par defaut 0 0) | ex : poser 2 -1 1\n"
+              << "  piocher <ressource|dorure>    |  ex : piocher ressource\n"
               << "  shop <ressource|dorure> <1|2>  prendre une carte du marche\n"
               << "  plateau [<x> <y>]                       ex : plateau 2 0 (vue autour de x=2, y=0)\n"
               << "  sauvegarder <nom>\n"

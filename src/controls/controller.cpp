@@ -172,6 +172,9 @@ void Control::Controller::inform(Request r){
             );
 
             viewer.printCommonObjectives(game.getCommonObjectives()[0], game.getCommonObjectives()[1]);
+            if(game.getCurrentPlayingPlayer().hasSecretObjective()){
+                viewer.printSecretObjective(game.getCurrentPlayingPlayer().getSecretObjective());
+            }
 
             break;
         }
