@@ -156,35 +156,144 @@ Utils::SlotPosition facingCorner(int dx, int dy) {
     }
 
 
-    std::vector<std::string> cardLines(const Core::RessourceCard& card) {
-        using Utils::SlotPosition;
-        const bool golden = dynamic_cast<const Core::GoldenCard*>(&card) != nullptr;
-        const std::string border = golden ? "#===========#" : "+-----------+";
-            const Core::Face& face =
-        const_cast<Core::RessourceCard&>(card).getVisibleFace();
-
-        std::string name = card.getName().toStdString().substr(0, 6);
-        name.resize(6, ' ');  // complète avec des espaces
-        std::string center = "    ";
-        auto it = face.getBorders().find(SlotPosition::Center);
-        if (it != face.getBorders().end())
-            center = "[" + ressourceCode(it->second) + "]";
-        std::vector<std::string> lines;
-        lines.push_back(border);
-        lines.push_back("|" + corner(face, SlotPosition::TopLeft)
-            + "   " + std::to_string(face.getScore()) + "   "
-            + corner(face, SlotPosition::TopRight) + "|");
-            lines.push_back("|" + name + " " + center + "|");
-            lines.push_back("|" + corner(face, SlotPosition::BottomLeft)
-            + "       "
-            + corner(face, SlotPosition::BottomRight) + "|");
-        lines.push_back(border);
-        return lines;
-    }
     std::string centered(const std::string& s, size_t width) {
         if (s.size() >= width) return s.substr(0, width);
         size_t left = (width - s.size()) / 2;
         return std::string(left, ' ') + s + std::string(width - s.size() - left, ' ');
+    }
+
+    void addCardLine(std::vector<std::string>& lines, const std::string& content) {
+        lines.push_back("|" + centered(content, 11) + "|");
+    }
+
+    std::string domaineCode(Utils::Domaine domaine) {
+        switch (domaine) {
+            case Utils::Domaine::Champignon: return "Fo";
+            case Utils::Domaine::Animal:     return "An";
+            case Utils::Domaine::Insecte:    return "In";
+            case Utils::Domaine::Vegetal:    return "Ve";
+            default:                         return "##";
+        }
+    }
+
+    std::vector<std::string> cardLines(const Core::Card& card) {
+        using Utils::SlotPosition;
+        const bool ressource = dynamic_cast<const Core::RessourceCard*>(&card) != nullptr;
+        const bool golden = dynamic_cast<const Core::GoldenCard*>(&card) != nullptr;
+        const bool objective = dynamic_cast<const Core::ObjectiveCard*>(&card) != nullptr;
+        std::string border;
+        if(golden){
+            border = "#===========#";
+        }
+        else if(ressource){
+            border = "+-----------+";
+        }
+        else if(objective){
+            border = "+~~~~~~~~~~~+";
+        }
+
+        const Core::RessourceCard* _r = dynamic_cast<const Core::RessourceCard*>(&card);
+        const Core::ObjectiveCard* _g = dynamic_cast<const Core::ObjectiveCard*>(&card);
+        
+        if(_r){
+            const Core::Face& face = const_cast<Core::RessourceCard&>(*_r).getVisibleFace();
+
+            std::string name = _r->getName().toStdString().substr(0, 6);
+            name.resize(6, ' ');  // complète avec des espaces
+            std::string center = "    ";
+            auto it = face.getBorders().find(SlotPosition::Center);
+            if (it != face.getBorders().end())
+                center = "[" + ressourceCode(it->second) + "]";
+            std::vector<std::string> lines;
+            lines.push_back(border);
+            lines.push_back("|" + corner(face, SlotPosition::TopLeft)
+                + "   " + std::to_string(face.getScore()) + "   "
+                + corner(face, SlotPosition::TopRight) + "|");
+                lines.push_back("|" + name + " " + center + "|");
+                lines.push_back("|" + corner(face, SlotPosition::BottomLeft)
+                + "       "
+                + corner(face, SlotPosition::BottomRight) + "|");
+            lines.push_back(border);
+            return lines;
+        }
+
+        if(_g){
+            const Core::ScoreCondition& condition = _g->getScoreCondition();
+            const unsigned int score = condition.getScore();
+
+            std::vector<std::string> lines;
+
+            if (const auto* pattern = dynamic_cast<const Core::ScoreConditionWithPattern*>(&condition)) {
+                lines.push_back(border);
+                addCardLine(lines, std::to_string(score) + " PTS");
+                const auto& cells = pattern->getPattern();
+
+                int minX = 0, maxX = 0, minY = 0, maxY = 0;
+                bool first = true;
+                for (const auto& cell : cells) {
+                    const Utils::Vector2i& pos = cell.first;
+                    if (first) {
+                        minX = maxX = pos.x;
+                        minY = maxY = pos.y;
+                        first = false;
+                    } else {
+                        minX = std::min(minX, pos.x);
+                        maxX = std::max(maxX, pos.x);
+                        minY = std::min(minY, pos.y);
+                        maxY = std::max(maxY, pos.y);
+                    }
+                }
+
+                if (!first) {
+                    for (int y = maxY; y >= minY; --y) {
+                        std::string row;
+                        for (int x = minX; x <= maxX; ++x) {
+                            if (x > minX) row += " ";
+                            const auto it = cells.find(Utils::Vector2i{x, y});
+                            row += it != cells.end() ? domaineCode(it->second) : std::string("  ");
+                        }
+                        addCardLine(lines, row);
+                    }
+                }
+                lines.push_back(border);
+            }
+            else if (const auto* multi = dynamic_cast<const Core::ScoreConditionWithMultipleObject*>(&condition)) {
+                lines.push_back(border);
+                const std::string code = "[" + ressourceCode(multi->getObj()) + "]";
+                addCardLine(lines, std::to_string(score));
+                addCardLine(lines, "PTS/");
+                addCardLine(lines, std::to_string(multi->getNumber()) + code);
+                lines.push_back(border);
+            }
+            else if (const auto* differents = dynamic_cast<const Core::ScoreConditionWithDifferentsObject*>(&condition)) {
+                lines.push_back(border);
+                for (const Core::ScoreConditionWithObject& o : differents->getObjects()) {
+                    addCardLine(lines, std::to_string(o.getScore()));
+                    addCardLine(lines, "");
+                    addCardLine(lines, "PTS par");
+                    addCardLine(lines, "[" + ressourceCode(o.getObj()) + "]");
+                }
+                lines.push_back(border);
+            }
+            else if (const auto* single = dynamic_cast<const Core::ScoreConditionWithObject*>(&condition)) {
+                addCardLine(lines, std::to_string(score));
+                addCardLine(lines, "");
+                addCardLine(lines, "PTS par");
+                addCardLine(lines, "[" + ressourceCode(single->getObj()) + "]");
+                lines.push_back(border);
+            }
+            else if (dynamic_cast<const Core::ScoreConditionWithBorder*>(&condition)) {
+                addCardLine(lines, std::to_string(score) + "PTS");
+                addCardLine(lines, "");
+                addCardLine(lines, "Par coins");
+                addCardLine(lines, "Recouvert");
+                lines.push_back(border);
+            }
+
+            return lines;
+        }
+
+        return {};
     }
 
     
@@ -264,16 +373,19 @@ void ConsoleViewer::printCard(const Core::RessourceCard& card){
 }
 
 //si on veut les afficher ne meme temps, plus simple pour jouer avec board
-void ConsoleViewer::printCards(const std::vector<const Core::RessourceCard*>& cards) {
+void ConsoleViewer::printCards(const std::vector<const Core::Card*>& cards) {
     if (cards.empty()) return;
 
     std::vector<std::vector<std::string>> all;
-    for (const auto* card : cards)
+    size_t height = 0;
+    for (const auto* card : cards) {
         all.push_back(cardLines(*card));
+        height = std::max(height, all.back().size());
+    }
 
-    for (size_t row = 0; row < all[0].size(); row++) {
+    for (size_t row = 0; row < height; row++) {
         for (const auto& lines : all)
-            std::cout << lines[row] << " ";
+            std::cout << (row < lines.size() ? lines[row] : std::string(13, ' ')) << " ";
         std::cout << "\n";
     }
 }
@@ -287,9 +399,9 @@ void ConsoleViewer::printHand(const Core::Player& player) {
         return;
     }
 
-    std::vector<const Core::RessourceCard*> cartes;
+    std::vector<const Core::Card*> cartes;
     for (const Core::Card* c : hand) {
-        if (auto* r = dynamic_cast<const Core::RessourceCard*>(c))
+        if (auto* r = dynamic_cast<const Core::Card*>(c))
             cartes.push_back(r);
     }
     printCards(cartes);

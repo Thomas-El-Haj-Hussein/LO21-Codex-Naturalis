@@ -52,6 +52,18 @@ namespace Core {
                 return {commonObjective1.get(), commonObjective2.get()};
             }
 
+            void setCommonObjective(unsigned int index, ObjectiveCard* objective){
+                if(index == 1){
+                    commonObjective1.reset(objective);
+                }
+                else if(index == 2){
+                    commonObjective2.reset(objective);
+                }
+                else{
+                    throw "Error";
+                }
+            }
+
             /**
              * Retire une Starter de la pile Base.
              * @return La carte retirée, ou un pointeur vide si la pile est épuisée.
@@ -85,10 +97,6 @@ namespace Core {
             }
             std::size_t getTurnNumber() const {
                 return turnNumber;
-            }
-
-            Player& getCurrentPlayibgPlayer(){
-                return getCurrentPlayingPlayer();
             }
 
             Pile& getPile(CardType ct){

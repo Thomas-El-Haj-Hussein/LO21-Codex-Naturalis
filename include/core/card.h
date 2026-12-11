@@ -67,6 +67,8 @@ namespace Core {
 
             void SetupAutoVerso();
 
+            bool isStarter() const {return name[0] == 'S' ? true : false;}
+
             void Flip();
             Face& getVisibleFace();
 
@@ -109,6 +111,7 @@ namespace Core {
             }
 
             unsigned int getScore() const {return scoreCondition.get()->getScorePoints();}
+            const ScoreCondition& getScoreCondition() const {return *scoreCondition;}
 
             ObjectiveCard* clone() const override {return new ObjectiveCard(*this);}
 

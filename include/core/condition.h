@@ -28,6 +28,7 @@ namespace Core{
             };
 
             void setScore(unsigned int i){score = i;}
+            unsigned int getScore() const {return score;}
 
             virtual unsigned int getScorePoints() const {return score;}
             virtual unsigned int getScorePoints(Board& p){return score;}
@@ -49,6 +50,7 @@ namespace Core{
             Utils::Ressource obj;
         public:
             ScoreConditionWithObject(unsigned int s, Utils::Ressource r) : ScoreCondition(s), obj(r) {};
+            Utils::Ressource getObj() const {return obj;}
             unsigned int getScorePoints(Board& p) override;
 
             QJsonObject toJson() const override;
@@ -70,6 +72,7 @@ namespace Core{
             std::vector<ScoreConditionWithObject> objects;
         public:
             ScoreConditionWithDifferentsObject(unsigned int s, std::vector<ScoreConditionWithObject>& objs) : ScoreCondition(s), objects(objs) {};
+            const std::vector<ScoreConditionWithObject>& getObjects() const {return objects;}
             unsigned int getScorePoints(Board& p) override;
 
             QJsonObject toJson() const override;
@@ -88,6 +91,7 @@ namespace Core{
             unsigned int number;
         public:
             ScoreConditionWithMultipleObject(unsigned int s, Utils::Ressource r, unsigned int n) : ScoreConditionWithObject(s,r), number(n){};
+            unsigned int getNumber() const {return number;}
             unsigned int getScorePoints(Board& p) override;
 
             QJsonObject toJson() const override;
@@ -104,6 +108,7 @@ namespace Core{
         public:
             ScoreConditionWithPattern(unsigned int s) : ScoreCondition(s){};
             unsigned int getScorePoints(Board& p) override;
+            const std::map<Utils::Vector2i,Utils::Domaine>& getPattern() const {return pattern;}
             void AddElementToPattern(Utils::Domaine domaine, Utils::Vector2i relativePosition);
 
             QJsonObject toJson() const override;

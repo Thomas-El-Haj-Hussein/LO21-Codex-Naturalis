@@ -38,7 +38,7 @@ namespace View {
         );
         void printBoard(const Core::Player& player, const Utils::Vector2i* center = nullptr);  // Plateau  joueur vue autour de center 
         void showScore(const Core::Player& player);           // Score d'un joueur
-        void printCards(const std::vector<const Core::RessourceCard*>& cards);  // Cartes aff en ligne
+        void printCards(const std::vector<const Core::Card*>& cards);  // Cartes aff en ligne
         void clearScreen();
         Control::Request readRequest();                // affiche "> " puis lit une ligne
         void printHelp();                              // liste des commandes

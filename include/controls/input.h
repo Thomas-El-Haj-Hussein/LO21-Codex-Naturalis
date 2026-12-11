@@ -109,40 +109,6 @@ namespace Control {
 
             r.type = ActionType::ShowBoard;
         }
-        else if (cmd == "objectif") {
-
-            if (w.size() == 1) {
-                // Consulter son objectif secret.
-                r.type = ActionType::ShowSecretObjective;
-            }
-            else if (w.size() == 2) {
-                // Sélectionner un objectif pendant l'initialisation.
-                if (w[1] != "1" && w[1] != "2")
-                    return invalid("Le choix doit etre 1 ou 2.");
-
-                r.cardIndex = std::stoi(w[1]);
-                r.type = ActionType::ChooseObjective;
-            }
-            else {
-                return invalid("Usage : objectif [1|2]");
-            }
-        }else if (cmd == "objectifs") {
-            if (w.size() != 1)
-                return invalid("Usage : objectifs");
-
-            r.type = ActionType::ShowCommonObjectives;
-        }
-        else if (cmd == "flip") {
-            if (w.size() != 2)
-                return invalid("Usage : flip <n° carte>");
-
-            try {
-                r.cardIndex = std::stoi(w[1]);
-            } catch (...) {
-                return invalid("L'index doit être un entier");
-            }
-            r.type = ActionType::FlipCard;
-        }
         else if (w.size() == 2 && cmd == "retourner"){
             try {
                 r.cardIndex = std::stoi(w[1]);

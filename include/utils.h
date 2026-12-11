@@ -26,13 +26,9 @@ namespace Utils {
 
     enum class ActionType {
         PlayCard,    // poser <n° carte> <x> <y>
-        PlayObjective, // utiliser <n°carte>, pensez à retirer tout autre card objective posséder
-        ChooseObjective, // choisir un objectif secret : 1 ou 2
         FlipCard,    // retourner <n° carte>
         DrawCard,    // piocher <ressource|dorure> [1|2]
         ShowHand,    // main
-        ShowCommonObjectives,// objectifs
-        ShowSecretObjective, // objectif
         ShowShop,    // marché
         ShowBoard,   // plateau
         ShowScore,   // score
@@ -74,6 +70,13 @@ namespace Utils {
         Ressource,
         Golden,
         Goal
+    };
+
+    enum class Phase{
+        ChoseObjectif,
+        ChoseStarter,
+        Playing,
+        Drawing
     };
 
     struct Request {

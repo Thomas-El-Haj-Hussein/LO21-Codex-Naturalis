@@ -4,7 +4,7 @@
 #include "board.h"
 #include <string>
 #include <memory>
-
+#include "utils.h"
 
 namespace Core {
 
@@ -15,9 +15,10 @@ namespace Core {
             Board board;
             unsigned int score;
             string name;
+            Utils::Phase phase;
         public:
 
-            Player(const string& n): hand(),secretObjective(nullptr),board(),score(0),name(n) {}
+            Player(const string& n): hand(),secretObjective(nullptr),board(),score(0),name(n),phase(Utils::Phase::ChoseObjectif) {}
 
             void setBoard(const Board& b){board = b;}
             Board& getBoard(){return board;}
@@ -28,6 +29,10 @@ namespace Core {
             Card* getCardAtIndex(unsigned int index) const;
             unsigned int getHandCount() const {return hand.size();}
             void addCardToHand(const Card& c) { hand.push_back(c.clone());}
+
+            void switchPhase(Utils::Phase p) {phase = p;}
+            Utils::Phase getPhase() const {return phase;}
+
             /**
              * Pioche la carte au sommet de la pile et l'ajoute une seule fois à la main.
              * @param p Pile depuis laquelle la carte est piochée.
@@ -62,6 +67,14 @@ namespace Core {
 
                 return *secretObjective;
             }
+
+            bool hasSecretObjective(){
+                if(secretObjective == nullptr){
+                    return false;
+                }
+                return true;
+            }
+
             bool operator==(const Player& other);
 
             QJsonObject toJson() const;
