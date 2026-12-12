@@ -8,6 +8,8 @@
 #include "condition.h"
 #include "game.h"
 #include "consoleViewer.h"
+#include "qtSetup.h"
+#include "qtGameWindow.h"
 #include <string>
 #include <iostream>
 
@@ -30,9 +32,14 @@ int main(int argc, char** argv){
     
     // QT
 
-    QMainWindow window;
-    window.setWindowTitle("Codex Naturalis");
-    window.resize(1280, 720);
+    QtView::PlayerSetupDialog dialog;
+    if(dialog.exec() != QDialog::Accepted){
+        return 0;
+    }
+
+    Core::Game game;
+    QtView::addPlayersToGame(game, dialog.getNames());
+    QtView::GameWindow window(game);
     window.show();
 
     return app.exec();
