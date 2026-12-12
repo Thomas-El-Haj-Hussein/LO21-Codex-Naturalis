@@ -89,6 +89,23 @@ Control::Controller::Controller(Core::Game& game)
     : game(game){
 }
 
+void Control::Controller::initalSetupHook(){
+    Pile& basePile = game.getPile(CardType::Base);
+    Pile& ressourcePile = game.getPile(CardType::Ressource);
+    Pile& goldenPile = game.getPile(CardType::Golden);
+    Pile& objectivePile = game.getPile(CardType::Goal);
+    
+    for(auto it = game.getPlayers().begin(); it != game.getPlayers().end(); it++){
+        (*it).drawCardFromPile(basePile);
+        (*it).drawCardFromPile(ressourcePile);
+        (*it).drawCardFromPile(ressourcePile);
+        (*it).drawCardFromPile(goldenPile);
+
+        (*it).drawCardFromPile(objectivePile);
+        (*it).drawCardFromPile(objectivePile);
+    }
+}
+
 void Control::Controller::setupGame(){
     Pile& basePile = game.getPile(CardType::Base);
     Pile& ressourcePile = game.getPile(CardType::Ressource);
@@ -106,15 +123,7 @@ void Control::Controller::setupGame(){
     game.setCommonObjective(1,objCommon1);
     game.setCommonObjective(2,objCommon2);
 
-    for(auto it = game.getPlayers().begin(); it != game.getPlayers().end(); it++){
-        (*it).drawCardFromPile(basePile);
-        (*it).drawCardFromPile(ressourcePile);
-        (*it).drawCardFromPile(ressourcePile);
-        (*it).drawCardFromPile(goldenPile);
-
-        (*it).drawCardFromPile(objectivePile);
-        (*it).drawCardFromPile(objectivePile);
-    }
+    initalSetupHook();
 }
 
 bool Control::Controller::canPlaceCard(const Core::Card& card, Core::Player& player){

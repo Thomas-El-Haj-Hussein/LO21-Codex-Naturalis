@@ -16,9 +16,11 @@ namespace Core {
             unsigned int score;
             string name;
             Utils::Phase phase;
+            bool human;
         public:
 
-            Player(const string& n): hand(),secretObjective(nullptr),board(),score(0),name(n),phase(Utils::Phase::ChoseObjectif) {}
+            Player(const string& n): human(true),hand(),secretObjective(nullptr),board(),score(0),name(n),phase(Utils::Phase::ChoseObjectif) {}
+            Player(const string& n, bool ishuman): human(ishuman),hand(),secretObjective(nullptr),board(),score(0),name(n),phase(Utils::Phase::Drawing) {}
 
             void setBoard(const Board& b){board = b;}
             Board& getBoard(){return board;}
@@ -29,6 +31,8 @@ namespace Core {
             Card* getCardAtIndex(unsigned int index) const;
             unsigned int getHandCount() const {return hand.size();}
             void addCardToHand(const Card& c) { hand.push_back(c.clone());}
+
+            bool isAI(){return !human;}
 
             void switchPhase(Utils::Phase p) {phase = p;}
             Utils::Phase getPhase() const {return phase;}

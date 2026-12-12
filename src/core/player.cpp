@@ -120,7 +120,7 @@ QJsonObject Player::toJson() const{
     json["name"] = QString::fromStdString(this->name);
     json["board"] = this->board.toJson();
     json["score"] = QJsonValue((int)this->score); // Hope score don't get it's last bit to 1 due to the representation of negative integer !
-
+    json["human"] = human;
     json["phase"] = static_cast<int>(this->phase);
 
     QJsonObject qhand;
@@ -158,6 +158,8 @@ Player Player::fromJson(const QJsonObject json){
     player.addScore(json.value("score").toInt());
 
     player.phase = static_cast<Utils::Phase>(json.value("phase").toInt());
+
+    player.human = static_cast<bool>(json.value("human").toBool());
 
     QJsonObject qhand = json.value("hand").toObject();
 

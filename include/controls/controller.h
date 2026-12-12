@@ -65,6 +65,7 @@ namespace Control {
             void setupGame();
 
             // Template Pattern, will be used to define new logique for AI Player
+            virtual void initalSetupHook();
             virtual void playHook(Request r);
             virtual void drawHook(Request r);
 
