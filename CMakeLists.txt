@@ -24,6 +24,8 @@ src/core/player.cpp
 src/core/condition.cpp
 src/core/game.cpp
 src/controls/controller.cpp
-src/controls/input.cpp)
+src/controls/input.cpp
+src/view/qtSetup.cpp
+src/view/qtGameWindow.cpp)
 target_link_libraries(ProjectLO21-A26 PRIVATE Qt6::Widgets)
 
