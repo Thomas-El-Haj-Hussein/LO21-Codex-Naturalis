@@ -90,5 +90,7 @@ namespace Control {
             void initalSetupHook() override;
             void playHook(Request r) override;
             void drawHook(Request r) override;
+
+            void playAITurn(); //envoie des requêtes à l'IA
     };
 }

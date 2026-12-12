@@ -263,10 +263,38 @@ void Control::Controller::drawHook(Request r){
 }
 
 void Control::ControllerWithAI::initalSetupHook() {
-    /* piocher une carte ressource de chaque couleur*/
+    /* piocher une carte ressource de chaque couleur
+    utiliser Blank*/
 }
-void Control::ControllerWithAI::playHook(Request r) {}
-void Control::ControllerWithAI::drawHook(Request r) {}
+void Control::ControllerWithAI::playHook(Request r) {
+    /*    à vérifier pour les 2 colonnes
+
+    * possède ressources demandées par la carte dorure
+        OUI : défausser carte dorure
+              ajouterles points de la carte
+              remplacer la carte prise
+        NON : passer
+    * carte dorure rapporte 5 points ou correspond à un des deux objectifs communs
+
+        correspond à objectif si
+            * possède les objets indiqués
+            * couleur majoritaire de l'objectif
+
+        OUI : prendre carte
+              retourner carte
+              ajouter aux ressources dans la colonne correspondant à sa couleur
+              remplacer la carte prise
+        NON : passer
+    * else
+              prendre carte ressource
+              retourner carte ressource
+              aujouter aux ressources dans la colonne correspondant à sa couleur
+              remplacer la carte prise  */
+}
+void Control::ControllerWithAI::drawHook(Request r) {
+    /* pioche deux cartes dans le shop
+    une de la colonne de gauche et une de la colonne de droite*/
+}
 
 void Control::Controller::inform(Request r){
     View::ConsoleViewer& viewer = View::ConsoleViewer::getInstance();
