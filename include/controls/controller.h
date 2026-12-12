@@ -83,4 +83,12 @@ namespace Control {
             bool placeCard(RessourceCard& card, Player& player, const Vector2i& position);
             bool placeCard(const ObjectiveCard& card, Player& player);
     };
+
+    class ControllerWithAI : public Controller {
+        public:
+            explicit ControllerWithAI(Game& game) : Controller(game) {};
+            void initalSetupHook() override;
+            void playHook(Request r) override;
+            void drawHook(Request r) override;
+    };
 }

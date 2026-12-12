@@ -262,6 +262,12 @@ void Control::Controller::drawHook(Request r){
     return;
 }
 
+void Control::ControllerWithAI::initalSetupHook() {
+    /* piocher une carte ressource de chaque couleur*/
+}
+void Control::ControllerWithAI::playHook(Request r) {}
+void Control::ControllerWithAI::drawHook(Request r) {}
+
 void Control::Controller::inform(Request r){
     View::ConsoleViewer& viewer = View::ConsoleViewer::getInstance();
 
