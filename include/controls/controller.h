@@ -2,6 +2,7 @@
 #include "utils.h"
 #include "player.h"
 #include "game.h"
+#include "viewer.h"
 #include <iostream>
 #include <memory>
 #include <vector>
@@ -40,6 +41,7 @@ namespace Control {
     class Controller{
         private:
             Game& game;
+            View::Viewer& viewer;
         public:
             /**
              * Lie le Controller à une partie existante.
@@ -48,7 +50,7 @@ namespace Control {
              * @details Initialise la pose comme non réussie; la partie doit rester en vie pendant
              *          toute la durée du Controller.
              */
-            explicit Controller(Game& game);
+            Controller(Game& game, View::Viewer& viewer);
             virtual ~Controller() = default;
             
             /**

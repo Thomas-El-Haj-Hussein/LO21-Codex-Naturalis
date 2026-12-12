@@ -72,7 +72,7 @@ void ConsolerInitializer::run(){
             }
         }
         Core::Game* game = Json::JsonHandler::getInstance()->ReadGame(QString::fromStdString(save_choice));
-        Control::Controller controller(*game);
+        Control::Controller controller(*game, ConsoleViewer::getInstance());
         Control::ConsoleInput ci(controller);
     }
 
@@ -116,7 +116,7 @@ void ConsolerInitializer::run(){
     // Les saisies formatées laissent le retour à la ligne à consommer avant getline().
     std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
 
-    Control::Controller controller(game);
+    Control::Controller controller(game, ConsoleViewer::getInstance());
     controller.setupGame();
     Control::ConsoleInput ci(controller);
 }

@@ -7,7 +7,7 @@
 #include <stdexcept>
 #include <utility>
 #include "json.h"
-#include "consoleViewer.h"
+#include "input.h"
 
 bool Control::ConcretePlacementStarter::canPlace(const Card& card, Player& player, const Vector2i& position) const {
     // Position non valide
@@ -85,8 +85,8 @@ bool Control::ConcretePlacementAI::canPlace(const Card& card, Player& player, co
     return true;
 }
 
-Control::Controller::Controller(Core::Game& game)
-    : game(game){
+Control::Controller::Controller(Core::Game& game, View::Viewer& viewer)
+    : game(game), viewer(viewer){
 }
 
 void Control::Controller::initalSetupHook(){
@@ -149,7 +149,6 @@ bool Control::Controller::canPlaceCard(const Core::Card& card, Core::Player& pla
 }
 
 void Control::Controller::playHook(Request r){
-    View::ConsoleViewer& viewer = View::ConsoleViewer::getInstance();
 
     Core::Player& currentPlayer = game.getCurrentPlayingPlayer();
 
@@ -219,7 +218,6 @@ void Control::Controller::playHook(Request r){
 }
 
 void Control::Controller::drawHook(Request r){
-    View::ConsoleViewer& viewer = View::ConsoleViewer::getInstance();
     if (game.getCurrentPlayingPlayer().getPhase() != Phase::Drawing) {
                 viewer.printMessage("[JEU] : Vous devez poser une carte avant de piocher.");
                 return;
@@ -263,7 +261,6 @@ void Control::Controller::drawHook(Request r){
 }
 
 void Control::Controller::inform(Request r){
-    View::ConsoleViewer& viewer = View::ConsoleViewer::getInstance();
 
     Core::RessourceCard* _c = nullptr;
 
