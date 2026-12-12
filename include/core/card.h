@@ -67,6 +67,8 @@ namespace Core {
 
             void SetupAutoVerso();
 
+            static RessourceCard createBlankCard(Utils::Ressource r);
+
             bool isStarter() const {return name[0] == 'S' ? true : false;}
 
             void Flip();
