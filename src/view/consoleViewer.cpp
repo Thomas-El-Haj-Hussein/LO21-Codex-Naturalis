@@ -176,6 +176,16 @@ Utils::SlotPosition facingCorner(int dx, int dy) {
         }
     }
 
+    std::string domaineColor(Utils::Domaine d) {
+        switch (d) {
+        case Utils::Domaine::Champignon: return "\033[31m";
+        case Utils::Domaine::Animal:     return "\033[34m";
+        case Utils::Domaine::Insecte:    return "\033[35m";
+        case Utils::Domaine::Vegetal:    return "\033[32m";
+        default:                         return "";
+        }
+    }
+
     std::vector<std::string> cardLines(const Core::Card& card) {
         using Utils::SlotPosition;
         const bool ressource = dynamic_cast<const Core::RessourceCard*>(&card) != nullptr;
@@ -196,6 +206,9 @@ Utils::SlotPosition facingCorner(int dx, int dy) {
         const Core::ObjectiveCard* _g = dynamic_cast<const Core::ObjectiveCard*>(&card);
         
         if(_r){
+            const std::string color = domaineColor(_r->getDomaine());
+            const std::string reset = color.empty() ? "" : "\033[0m";
+            const std::string coloredBorder = color + border + reset;
             const Core::Face& face = const_cast<Core::RessourceCard&>(*_r).getVisibleFace();
 
             std::string name = _r->getName().toStdString().substr(0, 6);
@@ -205,7 +218,7 @@ Utils::SlotPosition facingCorner(int dx, int dy) {
             if (it != face.getBorders().end())
                 center = "[" + ressourceCode(it->second) + "]";
             std::vector<std::string> lines;
-            lines.push_back(border);
+            lines.push_back(coloredBorder);
             lines.push_back("|" + corner(face, SlotPosition::TopLeft)
                 + "   " + std::to_string(face.getScore()) + "   "
                 + corner(face, SlotPosition::TopRight) + "|");
@@ -213,7 +226,7 @@ Utils::SlotPosition facingCorner(int dx, int dy) {
                 lines.push_back("|" + corner(face, SlotPosition::BottomLeft)
                 + "       "
                 + corner(face, SlotPosition::BottomRight) + "|");
-            lines.push_back(border);
+            lines.push_back(coloredBorder);
             return lines;
         }
 
@@ -300,12 +313,12 @@ Utils::SlotPosition facingCorner(int dx, int dy) {
     std::vector<std::string> cardBackLines(const Core::RessourceCard& card) {
         using Utils::SlotPosition;
 
-        const bool golden =
+                const bool golden =
             dynamic_cast<const Core::GoldenCard*>(&card) != nullptr;
 
-        const std::string border = golden
-            ? "#===========#"
-            : "+-----------+";
+        const std::string color = domaineColor(card.getDomaine());
+        const std::string reset = color.empty() ? "" : "\033[0m";
+        const std::string border = color + (golden ? "#===========#" : "+-----------+") + reset;
 
         // Lecture du véritable verso, sans retourner la carte.
         const Core::Face& face = card.getFace(1);
