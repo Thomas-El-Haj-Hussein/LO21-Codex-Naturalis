@@ -139,6 +139,119 @@ bool Control::Controller::canPlaceCard(const Core::Card& card, Core::Player& pla
     
 }
 
+void Control::Controller::playHook(Request r){
+    View::ConsoleViewer& viewer = View::ConsoleViewer::getInstance();
+
+    Core::Player& currentPlayer = game.getCurrentPlayingPlayer();
+
+            if(r.cardIndex <= 0 || static_cast<unsigned int>(r.cardIndex) > currentPlayer.getHandCount()){
+                viewer.printMessage("[JEU] : Vous ne possedez pas cette carte");
+                return;
+            }
+
+            Core::Card* selectedCard = currentPlayer.getCardAtIndex(static_cast<unsigned int>(r.cardIndex));
+
+            if(currentPlayer.getPhase() == Utils::Phase::ChoseObjectif){
+                if(canPlaceCard(*selectedCard,currentPlayer)){
+                    auto* objectiveCard = dynamic_cast<Core::ObjectiveCard*>(selectedCard);
+                    placeCard(*objectiveCard, currentPlayer);
+                    const std::vector<Core::Card*> hand = currentPlayer.getHand();
+                    for(const Core::Card* card : hand){
+                        if(dynamic_cast<const Core::ObjectiveCard*>(card)){
+                            currentPlayer.removeCardFromHand(card->getName().toStdString());
+                        }
+                    }
+                    currentPlayer.switchPhase(Utils::Phase::ChoseStarter);
+                }
+                else{
+                    viewer.printMessage("[OBJECTIF] : Vous devez poser votre objectif");
+                    return;
+                }
+            }
+            else if(currentPlayer.getPhase() == Utils::Phase::ChoseStarter){
+                if(canPlaceCard(*selectedCard,currentPlayer,r.position,ConcretePlacementStarter())){
+                    auto* ressourceCard = dynamic_cast<Core::RessourceCard*>(selectedCard);
+                    const unsigned int score = ressourceCard->getVisibleFace().getScore(currentPlayer.getBoard());
+                    if(placeCard(*ressourceCard, currentPlayer, r.position)){
+                        currentPlayer.addScore(score);
+                    }
+                    currentPlayer.switchPhase(Utils::Phase::Playing);
+                }
+                else{
+                    viewer.printMessage("[STARTER] : Vous devez poser votre starter en 0 0");
+                    return;
+                }
+            }
+            else if(currentPlayer.getPhase() == Utils::Phase::Playing){
+                if(canPlaceCard(*selectedCard,currentPlayer,r.position,ConcretePlacementNeighbor())){
+                    auto* ressourceCard = dynamic_cast<Core::RessourceCard*>(selectedCard);
+                    if(ressourceCard->getVisibleFace().isPlayable(currentPlayer.getBoard())){
+                        const unsigned int score = ressourceCard->getVisibleFace().getScore(currentPlayer.getBoard());
+                        if(placeCard(*ressourceCard, currentPlayer, r.position)){
+                            currentPlayer.addScore(score);
+                            currentPlayer.switchPhase(Utils::Phase::Drawing);
+                        }
+                    }
+                    else{
+                        viewer.printMessage("[JEU] : Vous n'avez pas les ressources nécessaires");
+                        return;
+                    }
+                }
+                else{
+                    viewer.printMessage("[JEU] : Placement non valide");
+                    return;
+                }
+            }
+            else if(currentPlayer.getPhase() == Utils::Phase::Drawing){
+                viewer.printMessage("[JEU] : Vous devez piocher, tapez 'aide'");
+                return;
+            }
+    return;
+}
+
+void Control::Controller::drawHook(Request r){
+    View::ConsoleViewer& viewer = View::ConsoleViewer::getInstance();
+    if (game.getCurrentPlayingPlayer().getPhase() != Phase::Drawing) {
+                viewer.printMessage("[JEU] : Vous devez poser une carte avant de piocher.");
+                return;
+            }
+
+            bool drawSucceeded = false;
+
+            if (r.drawSlot == 0) {
+                // Pioche directement depuis la pile.
+                drawSucceeded = game.getCurrentPlayingPlayer()
+                    .drawCardFromPile(game.getPile(r.drawFrom));
+            }
+            else if (r.drawSlot >= 1 && r.drawSlot <= 2
+                    && r.drawFrom == Utils::CardType::Ressource) {
+                // Prendre une carte Ressource du marché.
+                drawSucceeded = game.takeMarketRessourceCard(
+                    static_cast<std::size_t>(r.drawSlot - 1)
+                );
+            }
+            else if (r.drawSlot >= 1 && r.drawSlot <= 2
+                    && r.drawFrom == Utils::CardType::Golden) {
+                // Prendre une carte Dorée du marché.
+                drawSucceeded = game.takeMarketGoldenCard(
+                    static_cast<std::size_t>(r.drawSlot - 1)
+                );
+            }
+
+            if (drawSucceeded) {
+
+                viewer.clearScreen();
+
+                game.getCurrentPlayingPlayer().switchPhase(Phase::Playing);
+                game.nextTurn();
+
+            }
+            else {
+                viewer.printMessage("La pioche a échoué. Réessayez.");
+            }
+
+    return;
+}
 
 void Control::Controller::inform(Request r){
     View::ConsoleViewer& viewer = View::ConsoleViewer::getInstance();
@@ -206,70 +319,8 @@ void Control::Controller::inform(Request r){
             break;
 
         case Control::ActionType::PlayCard: {
-            Core::Player& currentPlayer = game.getCurrentPlayingPlayer();
-
-            if(r.cardIndex <= 0 || static_cast<unsigned int>(r.cardIndex) > currentPlayer.getHandCount()){
-                viewer.printMessage("[JEU] : Vous ne possedez pas cette carte");
-                break;
-            }
-
-            Core::Card* selectedCard = currentPlayer.getCardAtIndex(static_cast<unsigned int>(r.cardIndex));
-
-            if(currentPlayer.getPhase() == Utils::Phase::ChoseObjectif){
-                if(canPlaceCard(*selectedCard,currentPlayer)){
-                    auto* objectiveCard = dynamic_cast<Core::ObjectiveCard*>(selectedCard);
-                    placeCard(*objectiveCard, currentPlayer);
-                    const std::vector<Core::Card*> hand = currentPlayer.getHand();
-                    for(const Core::Card* card : hand){
-                        if(dynamic_cast<const Core::ObjectiveCard*>(card)){
-                            currentPlayer.removeCardFromHand(card->getName().toStdString());
-                        }
-                    }
-                    currentPlayer.switchPhase(Utils::Phase::ChoseStarter);
-                }
-                else{
-                    viewer.printMessage("[OBJECTIF] : Vous devez poser votre objectif");
-                    break;
-                }
-            }
-            else if(currentPlayer.getPhase() == Utils::Phase::ChoseStarter){
-                if(canPlaceCard(*selectedCard,currentPlayer,r.position,ConcretePlacementStarter())){
-                    auto* ressourceCard = dynamic_cast<Core::RessourceCard*>(selectedCard);
-                    const unsigned int score = ressourceCard->getVisibleFace().getScore(currentPlayer.getBoard());
-                    if(placeCard(*ressourceCard, currentPlayer, r.position)){
-                        currentPlayer.addScore(score);
-                    }
-                    currentPlayer.switchPhase(Utils::Phase::Playing);
-                }
-                else{
-                    viewer.printMessage("[STARTER] : Vous devez poser votre starter en 0 0");
-                    break;
-                }
-            }
-            else if(currentPlayer.getPhase() == Utils::Phase::Playing){
-                if(canPlaceCard(*selectedCard,currentPlayer,r.position,ConcretePlacementNeighbor())){
-                    auto* ressourceCard = dynamic_cast<Core::RessourceCard*>(selectedCard);
-                    if(ressourceCard->getVisibleFace().isPlayable(currentPlayer.getBoard())){
-                        const unsigned int score = ressourceCard->getVisibleFace().getScore(currentPlayer.getBoard());
-                        if(placeCard(*ressourceCard, currentPlayer, r.position)){
-                            currentPlayer.addScore(score);
-                            currentPlayer.switchPhase(Utils::Phase::Drawing);
-                        }
-                    }
-                    else{
-                        viewer.printMessage("[JEU] : Vous n'avez pas les ressources nécessaires");
-                        break;
-                    }
-                }
-                else{
-                    viewer.printMessage("[JEU] : Placement non valide");
-                    break;
-                }
-            }
-            else if(currentPlayer.getPhase() == Utils::Phase::Drawing){
-                viewer.printMessage("[JEU] : Vous devez piocher, tapez 'aide'");
-                break;
-            }
+            
+            playHook(r);
 
             break;
         }
@@ -299,44 +350,7 @@ void Control::Controller::inform(Request r){
 
         case Control::ActionType::DrawCard: {
 
-            if (game.getCurrentPlayingPlayer().getPhase() != Phase::Drawing) {
-                viewer.printMessage("[JEU] : Vous devez poser une carte avant de piocher.");
-                break;
-            }
-
-            bool drawSucceeded = false;
-
-            if (r.drawSlot == 0) {
-                // Pioche directement depuis la pile.
-                drawSucceeded = game.getCurrentPlayingPlayer()
-                    .drawCardFromPile(game.getPile(r.drawFrom));
-            }
-            else if (r.drawSlot >= 1 && r.drawSlot <= 2
-                    && r.drawFrom == Utils::CardType::Ressource) {
-                // Prendre une carte Ressource du marché.
-                drawSucceeded = game.takeMarketRessourceCard(
-                    static_cast<std::size_t>(r.drawSlot - 1)
-                );
-            }
-            else if (r.drawSlot >= 1 && r.drawSlot <= 2
-                    && r.drawFrom == Utils::CardType::Golden) {
-                // Prendre une carte Dorée du marché.
-                drawSucceeded = game.takeMarketGoldenCard(
-                    static_cast<std::size_t>(r.drawSlot - 1)
-                );
-            }
-
-            if (drawSucceeded) {
-
-                viewer.clearScreen();
-
-                game.getCurrentPlayingPlayer().switchPhase(Phase::Playing);
-                game.nextTurn();
-
-            }
-            else {
-                viewer.printMessage("La pioche a échoué. Réessayez.");
-            }
+            drawHook(r);
 
             break;
         }

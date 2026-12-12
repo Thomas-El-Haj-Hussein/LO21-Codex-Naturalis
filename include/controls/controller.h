@@ -49,6 +49,7 @@ namespace Control {
              *          toute la durée du Controller.
              */
             explicit Controller(Game& game);
+            virtual ~Controller() = default;
             
             /**
              * Distribue une Starter, deux cartes Ressource et une carte Dorée à chaque joueur,
@@ -62,6 +63,10 @@ namespace Control {
              *          insuffisante ou si une distribution échoue.
              */
             void setupGame();
+
+            // Template Pattern, will be used to define new logique for AI Player
+            virtual void playHook(Request r);
+            virtual void drawHook(Request r);
 
             /**
              * @brief Reçoit un message d'input à traiter dans le Controller
