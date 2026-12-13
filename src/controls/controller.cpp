@@ -263,9 +263,40 @@ void Control::Controller::drawHook(Request r){
 }
 
 void Control::ControllerWithAI::initalSetupHook() {
-/*prendre 4 cartes ressources de couleurs differentes 
-retourner verso
-poser les cartes en lignes */
+    Pile& basePile = game.getPile(CardType::Base);
+    Pile& ressourcePile = game.getPile(CardType::Ressource);
+    Pile& goldenPile = game.getPile(CardType::Golden);
+    Pile& objectivePile = game.getPile(CardType::Goal);
+
+    for(auto it = game.getPlayers().begin(); it != game.getPlayers().end(); it++){
+        if ((*it).isAI()){
+            Core::RessourceCard ressource1 = Core::RessourceCard::createBlankCard(Utils::Ressource::Champignon, "ressource1");
+            ressource1.Flip();
+            (*it).addCardToHand(ressource1);
+            Core::RessourceCard ressource2 = Core::RessourceCard::createBlankCard(Utils::Ressource::Animal, "ressource2");
+            ressource2.Flip();
+            (*it).addCardToHand(ressource2);
+            Core::RessourceCard ressource3 = Core::RessourceCard::createBlankCard(Utils::Ressource::Insecte, "ressource3");
+            ressource3.Flip();
+            (*it).addCardToHand(ressource3);
+            Core::RessourceCard ressource4 = Core::RessourceCard::createBlankCard(Utils::Ressource::Vegetal, "ressource4");
+            ressource4.Flip();
+            (*it).addCardToHand(ressource4);
+            (*it).playCardToBoard(ressource1, {0, 0});
+            (*it).playCardToBoard(ressource2, {1, 0});
+            (*it).playCardToBoard(ressource3, {2, 0});
+            (*it).playCardToBoard(ressource4, {3, 0});
+        }
+        else{
+        (*it).drawCardFromPile(basePile);
+        (*it).drawCardFromPile(ressourcePile);
+        (*it).drawCardFromPile(ressourcePile);
+        (*it).drawCardFromPile(goldenPile);
+
+        (*it).drawCardFromPile(objectivePile);
+        (*it).drawCardFromPile(objectivePile);
+        }
+    }
 }
 
 void Control::ControllerWithAI::playHook(Request r) {
