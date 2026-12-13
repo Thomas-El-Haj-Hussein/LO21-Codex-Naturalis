@@ -38,7 +38,7 @@ namespace Control {
     };
 
     class Controller{
-        private:
+        protected:
             Game& game;
         public:
             /**

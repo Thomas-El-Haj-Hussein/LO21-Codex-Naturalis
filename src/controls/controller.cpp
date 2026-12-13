@@ -263,10 +263,13 @@ void Control::Controller::drawHook(Request r){
 }
 
 void Control::ControllerWithAI::initalSetupHook() {
-    /* piocher une carte ressource de chaque couleur
-    utiliser Blank*/
+/*prendre 4 cartes ressources de couleurs differentes 
+retourner verso
+poser les cartes en lignes */
 }
+
 void Control::ControllerWithAI::playHook(Request r) {
+    if (game.getCurrentPlayingPlayer().isAI()){}
     /*    à vérifier pour les 2 colonnes
 
     * possède ressources demandées par la carte dorure
@@ -290,6 +293,8 @@ void Control::ControllerWithAI::playHook(Request r) {
               retourner carte ressource
               aujouter aux ressources dans la colonne correspondant à sa couleur
               remplacer la carte prise  */
+    else
+        Controller::playHook(r);
 }
 void Control::ControllerWithAI::drawHook(Request r) {
     /* pioche deux cartes dans le shop

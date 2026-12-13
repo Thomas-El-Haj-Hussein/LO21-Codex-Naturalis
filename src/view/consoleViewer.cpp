@@ -76,6 +76,27 @@ void ConsolerInitializer::run(){
         Control::ConsoleInput ci(controller);
     }
 
+    if(choice == 2){
+        Core::Game game;
+        int numberPlayer = 2;
+        while(true){
+            std::string name;
+            std::cout << "Nom du joueur > ";
+            if(!(std::cin >> name)){
+                return;
+            }
+            game.addPlayer(Core::Player(name));
+            game.addPlayer(Core::Player("Tybon", false));
+
+            std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+
+            Control::ControllerWithAI controller(game);
+            controller.setupGame();
+            Control::ConsoleInput ci(controller);
+            return;
+        }
+    }
+
     if(choice != 1){
         ConsoleViewer::getInstance().printMessage("Cette option n'est pas encore implémentée.");
         return;
