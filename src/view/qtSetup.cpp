@@ -2,6 +2,8 @@
 #include "player.h"
 #include <QVBoxLayout>
 #include <QDialogButtonBox>
+#include <set>
+
 
 void QtView::addPlayersToGame(Core::Game& game, const std::vector<std::string>& names){
     for(const std::string& name : names){
@@ -24,10 +26,18 @@ QtView::PlayerSetupDialog::PlayerSetupDialog(QWidget* parent) : QDialog(parent){
     countLayout->addRow("Nombre de joueurs :", countBox);
     layout->addLayout(countLayout);
 
+    modeLabel = new QLabel();
+    layout->addWidget(modeLabel);
+
     namesLayout = new QFormLayout();
     layout->addLayout(namesLayout);
 
+    errorLabel = new QLabel();
+    errorLabel->setStyleSheet("color: red;");
+    layout->addWidget(errorLabel);
+
     QDialogButtonBox* buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel);
+    okButton = buttons->button(QDialogButtonBox::Ok);
     layout->addWidget(buttons);
 
     connect(buttons, &QDialogButtonBox::accepted, this, &QDialog::accept);
@@ -40,6 +50,7 @@ QtView::PlayerSetupDialog::PlayerSetupDialog(QWidget* parent) : QDialog(parent){
 void QtView::PlayerSetupDialog::updateNameFields(int count){
     while(static_cast<int>(nameEdits.size()) < count){
         QLineEdit* edit = new QLineEdit();
+        connect(edit, &QLineEdit::textChanged, this, &PlayerSetupDialog::validate); //si le texte change validate est appele
         nameEdits.push_back(edit);
         namesLayout->addRow(QString("Joueur %1 :").arg(nameEdits.size()), edit);
     }
@@ -47,6 +58,33 @@ void QtView::PlayerSetupDialog::updateNameFields(int count){
         namesLayout->removeRow(namesLayout->rowCount() - 1);
         nameEdits.pop_back();
     }
+    if(count == 1){
+        modeLabel->setText("Mode solo (vous jouez contre le moine Tybor)");
+    }
+    else{
+        modeLabel->setText(QString("Partie à %1 joueurs.").arg(count));
+    }
+
+    validate();
+}
+
+void QtView::PlayerSetupDialog::validate(){
+    std::vector<std::string> names = getNames();
+    std::set<std::string> seen;
+    QString error;
+
+    for(const std::string& name : names){
+        if(seen.count(name)){
+            error = QString("Le nom %1 est utilisé deux fois.").arg(QString::fromStdString(name));
+        }
+        seen.insert(name);
+    }
+    if(names.size() == 1 && names[0] == "Tybor"){
+        error = "Le nom Tybor est réservé au joueur IA.";
+    }
+
+    errorLabel->setText(error);
+    okButton->setEnabled(error.isEmpty());
 }
 
 std::vector<std::string> QtView::PlayerSetupDialog::getNames() const {

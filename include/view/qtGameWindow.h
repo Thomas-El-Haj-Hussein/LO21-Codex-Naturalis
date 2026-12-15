@@ -8,6 +8,8 @@
 #include <QLabel>
 #include <cstddef>
 #include <vector>
+#include <map>
+
 
 namespace QtView {
 
@@ -16,6 +18,7 @@ namespace QtView {
             Core::Game& game;
             std::size_t playerIndex;
             QGraphicsScene* scene;
+            void drawFreeSlots(const std::map<Utils::Vector2i, Core::RessourceCard*>& cards);
         public:
             static constexpr int cardWidth = 120;
             static constexpr int cardHeight = 80;
@@ -33,6 +36,7 @@ namespace QtView {
             QListWidget* scoreList;
             QTabWidget* boardTabs;
             std::vector<BoardView*> boards;
+            std::size_t currentPlayerIndex();
         public:
             explicit GameWindow(Core::Game& g, QWidget* parent = nullptr);
             void refresh();
