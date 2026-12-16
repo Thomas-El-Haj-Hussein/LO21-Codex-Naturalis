@@ -1,5 +1,7 @@
 #pragma once
 #include <string>
+#include <QString>
+#include <array>
 
 namespace Utils {
     /*! \struct Vector2i
@@ -60,6 +62,17 @@ namespace Utils {
         Ressource,
         Golden,
         Goal
+    };
+
+    const std::array<QString, 8> domainEmojis = {
+        "⬜",
+        "🍄‍🟫", 
+        "🐺", 
+        "🦋", 
+        "🌿",
+        "🫙",
+        "🪶",
+        "📜"
     };
 
     struct Request {
