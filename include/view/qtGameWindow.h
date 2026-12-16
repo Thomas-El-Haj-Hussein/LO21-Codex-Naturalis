@@ -17,6 +17,14 @@
 
 namespace QtView {
 
+    constexpr int cardWidth = 120;
+    constexpr int cardHeight = 80;
+    constexpr int cornerWidth = 30;
+    constexpr int cornerHeight = 24;
+
+    void drawCard(QGraphicsScene* scene, const Core::Card& card, double x, double y);
+
+
     class BoardView : public QGraphicsView {
         private:
             Core::Game& game;
@@ -24,13 +32,16 @@ namespace QtView {
             QGraphicsScene* scene;
             void drawFreeSlots(const std::map<Utils::Vector2i, Core::RessourceCard*>& cards);
         public:
-            static constexpr int cardWidth = 120;
-            static constexpr int cardHeight = 80;
-            static constexpr int cornerWidth = 30;
-            static constexpr int cornerHeight = 24;
-
             BoardView(Core::Game& g, std::size_t index, QWidget* parent = nullptr);
             void refresh();
+    };
+
+    class CardRowView : public QGraphicsView {
+        private:
+            QGraphicsScene* scene;
+        public:
+            explicit CardRowView(QWidget* parent = nullptr);
+            void setCards(const std::vector<const Core::Card*>& cards, const std::vector<QString>& labels);
     };
 
     class GameWindow : public QMainWindow, public View::Viewer {
@@ -52,6 +63,10 @@ namespace QtView {
             QSpinBox* yBox;
             QPushButton* shopButtons[4];
             void send(const Utils::Request& r);
+            CardRowView* handView;
+            CardRowView* shopView;
+            QSpinBox* cardBox;
+
 
         public: //memes methodes que Viewer
             explicit GameWindow(Core::Game& g, QWidget* parent = nullptr);

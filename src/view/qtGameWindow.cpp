@@ -8,6 +8,13 @@
 #include <map>
 #include <set>
 
+
+void QtView::drawCard(QGraphicsScene* scene, const Core::Card& card, double x, double y){
+    scene->addRect(x, y, cardWidth, cardHeight, QPen(Qt::black), QBrush(Qt::white));
+    QGraphicsSimpleTextItem* name = scene->addSimpleText(card.getName());
+    name->setPos(x + 5, y + 5);
+}
+
 namespace {
     Utils::SlotPosition facingCorner(int dx, int dy){
         if(dy > 0) return dx < 0 ? Utils::SlotPosition::TopLeft : Utils::SlotPosition::TopRight;
@@ -37,9 +44,7 @@ void QtView::BoardView::refresh(){
     for(const auto& entry : cards){
         const double x = entry.first.x * (cardWidth - cornerWidth);
         const double y = -entry.first.y * (cardHeight - cornerHeight);
-        scene->addRect(x, y, cardWidth, cardHeight, QPen(Qt::black), QBrush(Qt::white));
-        QGraphicsSimpleTextItem* name = scene->addSimpleText(entry.second->getName());
-        name->setPos(x + 5, y + 5);
+        drawCard(scene, *entry.second, x, y);
     }
 }
 
@@ -88,6 +93,31 @@ void QtView::BoardView::drawFreeSlots(const std::map<Utils::Vector2i, Core::Ress
 }
 
 
+QtView::CardRowView::CardRowView(QWidget* parent) : QGraphicsView(parent), scene(new QGraphicsScene(this)){
+    setScene(scene);
+    setAlignment(Qt::AlignLeft | Qt::AlignTop);
+    scale(0.8, 0.8);
+    setFixedHeight(cardHeight * 0.8 + 45);
+}
+
+void QtView::CardRowView::setCards(const std::vector<const Core::Card*>& cards, const std::vector<QString>& labels){
+    scene->clear();
+    for(std::size_t i = 0; i < cards.size(); ++i){
+        const double x = i * (cardWidth + 10);
+        if(cards[i] != nullptr){
+            drawCard(scene, *cards[i], x, 0);
+        }
+        else{
+            QPen dashed(Qt::gray);
+            dashed.setStyle(Qt::DashLine);
+            scene->addRect(x, 0, cardWidth, cardHeight, dashed, Qt::NoBrush);
+        }
+        QGraphicsSimpleTextItem* label = scene->addSimpleText(labels[i]);
+        label->setPos(x + (cardWidth - label->boundingRect().width()) / 2, cardHeight + 2);
+    }
+}
+
+
 QtView::GameWindow::GameWindow(Core::Game& g, QWidget* parent) : QMainWindow(parent), game(g){
     setWindowTitle("Codex Naturalis");
     resize(1280, 720);
@@ -112,15 +142,23 @@ QtView::GameWindow::GameWindow(Core::Game& g, QWidget* parent) : QMainWindow(par
         boardTabs->addTab(view, QString::fromStdString(game.getPlayers()[i].getName()));
     }
     row->addWidget(boardTabs);
-    layout->addLayout(row);
+    layout->addLayout(row,1);
 
     QHBoxLayout* actions = new QHBoxLayout();
 
-    handList = new QListWidget();
-    handList->setMaximumHeight(130);
-    actions->addWidget(handList);
+    QVBoxLayout* handLayout = new QVBoxLayout();
+    handLayout->addWidget(new QLabel("Main"));
+    handView = new CardRowView();
+    handLayout->addWidget(handView);
+    actions->addLayout(handLayout, 1);
 
     QVBoxLayout* playLayout = new QVBoxLayout();
+    QHBoxLayout* cardLayout = new QHBoxLayout();
+    cardBox = new QSpinBox();
+    cardBox->setMinimum(1);
+    cardLayout->addWidget(new QLabel("Carte n°"));
+    cardLayout->addWidget(cardBox);
+    playLayout->addLayout(cardLayout);
     QPushButton* flipButton = new QPushButton("Retourner");
     playLayout->addWidget(flipButton);
     QHBoxLayout* positionLayout = new QHBoxLayout();
@@ -145,10 +183,17 @@ QtView::GameWindow::GameWindow(Core::Game& g, QWidget* parent) : QMainWindow(par
     actions->addLayout(drawLayout);
 
     QVBoxLayout* shopLayout = new QVBoxLayout();
+    shopLayout->addWidget(new QLabel("Shop"));
+    shopView = new CardRowView();
+    shopView->setFixedWidth(4 * (cardWidth + 10) * 0.8 + 10);
+    shopLayout->addWidget(shopView);
+    QHBoxLayout* shopButtonsLayout = new QHBoxLayout();
+    const QString shopNames[4] = {"R1", "R2", "D1", "D2"};
     for(int i = 0; i < 4; ++i){
-        shopButtons[i] = new QPushButton();
-        shopLayout->addWidget(shopButtons[i]);
+        shopButtons[i] = new QPushButton("Prendre " + shopNames[i]);
+        shopButtonsLayout->addWidget(shopButtons[i]);
     }
+    shopLayout->addLayout(shopButtonsLayout);
     actions->addLayout(shopLayout);
     layout->addLayout(actions);
 
@@ -160,14 +205,14 @@ QtView::GameWindow::GameWindow(Core::Game& g, QWidget* parent) : QMainWindow(par
     connect(flipButton, &QPushButton::clicked, this, [this](){
         Utils::Request r;
         r.type = Utils::ActionType::FlipCard;
-        r.cardIndex = handList->currentRow() + 1;
+        r.cardIndex = cardBox->value();
         send(r);
     });
 
     connect(playButton, &QPushButton::clicked, this, [this](){
         Utils::Request r;
         r.type = Utils::ActionType::PlayCard;
-        r.cardIndex = handList->currentRow() + 1;
+        r.cardIndex = cardBox->value();
         r.position = {xBox->value(), yBox->value()};
         send(r);
     });
@@ -203,6 +248,7 @@ QtView::GameWindow::GameWindow(Core::Game& g, QWidget* parent) : QMainWindow(par
 
 void QtView::GameWindow::setController(Control::Controller* c){
     controller = c;
+    refresh(); //affichait pas la main directement avant
 }
 
 void QtView::GameWindow::send(const Utils::Request& r){
@@ -214,16 +260,6 @@ void QtView::GameWindow::send(const Utils::Request& r){
     refresh();
 }
 
-std::size_t QtView::GameWindow::currentPlayerIndex(){
-    Core::Player& current = game.getCurrentPlayingPlayer();
-    std::vector<Core::Player>& players = game.getPlayers();
-    for(std::size_t i = 0; i < players.size(); ++i){
-        if(&players[i] == &current){
-            return i;
-        }
-    }
-    return 0;
-}
 
 void QtView::GameWindow::refresh(){
     const std::size_t current = currentPlayerIndex();
@@ -259,19 +295,23 @@ QString objectives = "Objectifs communs :";
     }
     objectivesLabel->setText(objectives);
 
-    handList->clear();
+    std::vector<const Core::Card*> hand;
+    std::vector<QString> handLabels;
     for(const Core::Card* card : players[current].getHand()){
-        handList->addItem(card->getName());
+        hand.push_back(card);
+        handLabels.push_back(QString::number(hand.size()));
     }
+    handView->setCards(hand, handLabels);
+    cardBox->setMaximum(hand.empty() ? 1 : static_cast<int>(hand.size()));
 
-    const Core::Card* shop[4] = {
+    std::vector<const Core::Card*> shop = {
         game.getVisibleRessourceCard(0),
         game.getVisibleRessourceCard(1),
         game.getVisibleGoldenCard(0),
         game.getVisibleGoldenCard(1)
     };
+    shopView->setCards(shop, {"R1", "R2", "D1", "D2"});
     for(int i = 0; i < 4; ++i){
-        shopButtons[i]->setText(shop[i] != nullptr ? "Prendre " + shop[i]->getName() : "Vide");
         shopButtons[i]->setEnabled(shop[i] != nullptr);
     }
 }
@@ -288,3 +328,15 @@ void QtView::GameWindow::showScore(const Core::Player&){}
 void QtView::GameWindow::printMarket(const Core::RessourceCard*, const Core::RessourceCard*, const Core::GoldenCard*, const Core::GoldenCard*){}
 void QtView::GameWindow::printCommonObjectives(const Core::ObjectiveCard*, const Core::ObjectiveCard*, const std::string&, const std::string&, const std::string&){}
 void QtView::GameWindow::printSecretObjective(const Core::ObjectiveCard&){}
+
+
+    std::size_t QtView::GameWindow::currentPlayerIndex(){
+    Core::Player& current = game.getCurrentPlayingPlayer();
+    std::vector<Core::Player>& players = game.getPlayers();
+    for(std::size_t i = 0; i < players.size(); ++i){
+        if(&players[i] == &current){
+            return i;
+        }
+    }
+    return 0;
+}
