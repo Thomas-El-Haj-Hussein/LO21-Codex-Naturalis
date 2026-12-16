@@ -40,6 +40,9 @@ int main(int argc, char** argv){
     Core::Game game;
     QtView::addPlayersToGame(game, dialog.getNames());
     QtView::GameWindow window(game);
+    Control::Controller controller(game, window);
+    controller.setupGame();
+    window.setController(&controller);
     window.show();
 
     return app.exec();

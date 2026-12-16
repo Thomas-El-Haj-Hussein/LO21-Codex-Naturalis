@@ -1,11 +1,15 @@
 #pragma once
 #include "game.h"
+#include "viewer.h"
+#include "controller.h"
 #include <QMainWindow>
 #include <QGraphicsView>
 #include <QGraphicsScene>
 #include <QTabWidget>
 #include <QListWidget>
 #include <QLabel>
+#include <QSpinBox>
+#include <QPushButton>
 #include <cstddef>
 #include <vector>
 #include <map>
@@ -29,7 +33,7 @@ namespace QtView {
             void refresh();
     };
 
-    class GameWindow : public QMainWindow {
+    class GameWindow : public QMainWindow, public View::Viewer {
         private:
             Core::Game& game;
             QLabel* turnLabel;
@@ -37,8 +41,42 @@ namespace QtView {
             QTabWidget* boardTabs;
             std::vector<BoardView*> boards;
             std::size_t currentPlayerIndex();
-        public:
+            //gamewindow est cree et apres controller, donc une fois que controller existe,
+            //on lui donne gamewindow comme viewer
+            //et on donne a gamewindow ladresse du controller
+            Control::Controller* controller = nullptr; 
+            QLabel* objectivesLabel; //affiche objectifs
+            QLabel* messageLabel; //affiche les messages du controller
+            QListWidget* handList; //cartes main
+            QSpinBox* xBox; //champs pour poser
+            QSpinBox* yBox;
+            QPushButton* shopButtons[4];
+            void send(const Utils::Request& r);
+
+        public: //memes methodes que Viewer
             explicit GameWindow(Core::Game& g, QWidget* parent = nullptr);
+            void setController(Control::Controller* c);
             void refresh();
+
+            void printMessage(const std::string& msg) override;
+            void clearScreen() override;
+            void printHelp() override;
+            void printHand(const Core::Player& player) override;
+            void printBoard(const Core::Player& player, const Utils::Vector2i* center = nullptr) override;
+            void showScore(const Core::Player& player) override;
+            void printMarket(
+                const Core::RessourceCard* resource1,
+                const Core::RessourceCard* resource2,
+                const Core::GoldenCard* golden1,
+                const Core::GoldenCard* golden2
+            ) override;
+            void printCommonObjectives(
+                const Core::ObjectiveCard* objective1,
+                const Core::ObjectiveCard* objective2,
+                const std::string& heading = "OBJECTIFS COMMUNS",
+                const std::string& label1 = "Objectif 1",
+                const std::string& label2 = "Objectif 2"
+            ) override;
+            void printSecretObjective(const Core::ObjectiveCard& objective) override;
     };
 }

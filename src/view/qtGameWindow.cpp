@@ -97,6 +97,8 @@ QtView::GameWindow::GameWindow(Core::Game& g, QWidget* parent) : QMainWindow(par
 
     turnLabel = new QLabel();
     layout->addWidget(turnLabel);
+    objectivesLabel = new QLabel();
+    layout->addWidget(objectivesLabel);
 
     QHBoxLayout* row = new QHBoxLayout();
     scoreList = new QListWidget();
@@ -110,10 +112,117 @@ QtView::GameWindow::GameWindow(Core::Game& g, QWidget* parent) : QMainWindow(par
         boardTabs->addTab(view, QString::fromStdString(game.getPlayers()[i].getName()));
     }
     row->addWidget(boardTabs);
-
     layout->addLayout(row);
+
+    QHBoxLayout* actions = new QHBoxLayout();
+
+    handList = new QListWidget();
+    handList->setMaximumHeight(130);
+    actions->addWidget(handList);
+
+    QVBoxLayout* playLayout = new QVBoxLayout();
+    QPushButton* flipButton = new QPushButton("Retourner");
+    playLayout->addWidget(flipButton);
+    QHBoxLayout* positionLayout = new QHBoxLayout();
+    xBox = new QSpinBox();
+    xBox->setRange(-40, 40);
+    yBox = new QSpinBox();
+    yBox->setRange(-40, 40);
+    positionLayout->addWidget(new QLabel("x"));
+    positionLayout->addWidget(xBox);
+    positionLayout->addWidget(new QLabel("y"));
+    positionLayout->addWidget(yBox);
+    playLayout->addLayout(positionLayout);
+    QPushButton* playButton = new QPushButton("Poser");
+    playLayout->addWidget(playButton);
+    actions->addLayout(playLayout);
+
+    QVBoxLayout* drawLayout = new QVBoxLayout();
+    QPushButton* drawRessource = new QPushButton("Piocher ressource");
+    QPushButton* drawGolden = new QPushButton("Piocher dorée");
+    drawLayout->addWidget(drawRessource);
+    drawLayout->addWidget(drawGolden);
+    actions->addLayout(drawLayout);
+
+    QVBoxLayout* shopLayout = new QVBoxLayout();
+    for(int i = 0; i < 4; ++i){
+        shopButtons[i] = new QPushButton();
+        shopLayout->addWidget(shopButtons[i]);
+    }
+    actions->addLayout(shopLayout);
+    layout->addLayout(actions);
+
+    messageLabel = new QLabel();
+    layout->addWidget(messageLabel);
+
     setCentralWidget(central);
+
+    connect(flipButton, &QPushButton::clicked, this, [this](){
+        Utils::Request r;
+        r.type = Utils::ActionType::FlipCard;
+        r.cardIndex = handList->currentRow() + 1;
+        send(r);
+    });
+
+    connect(playButton, &QPushButton::clicked, this, [this](){
+        Utils::Request r;
+        r.type = Utils::ActionType::PlayCard;
+        r.cardIndex = handList->currentRow() + 1;
+        r.position = {xBox->value(), yBox->value()};
+        send(r);
+    });
+
+    connect(drawRessource, &QPushButton::clicked, this, [this](){
+        Utils::Request r;
+        r.type = Utils::ActionType::DrawCard;
+        r.drawFrom = Utils::CardType::Ressource;
+        r.drawSlot = 0;
+        send(r);
+    });
+
+    connect(drawGolden, &QPushButton::clicked, this, [this](){
+        Utils::Request r;
+        r.type = Utils::ActionType::DrawCard;
+        r.drawFrom = Utils::CardType::Golden;
+        r.drawSlot = 0;
+        send(r);
+    });
+
+    for(int i = 0; i < 4; ++i){
+        connect(shopButtons[i], &QPushButton::clicked, this, [this, i](){
+            Utils::Request r;
+            r.type = Utils::ActionType::DrawCard;
+            r.drawFrom = i < 2 ? Utils::CardType::Ressource : Utils::CardType::Golden;
+            r.drawSlot = i % 2 + 1;
+            send(r);
+        });
+    }
+
     refresh();
+}
+
+void QtView::GameWindow::setController(Control::Controller* c){
+    controller = c;
+}
+
+void QtView::GameWindow::send(const Utils::Request& r){
+    if(controller == nullptr){
+        return;
+    }
+    messageLabel->clear();
+    controller->inform(r);
+    refresh();
+}
+
+std::size_t QtView::GameWindow::currentPlayerIndex(){
+    Core::Player& current = game.getCurrentPlayingPlayer();
+    std::vector<Core::Player>& players = game.getPlayers();
+    for(std::size_t i = 0; i < players.size(); ++i){
+        if(&players[i] == &current){
+            return i;
+        }
+    }
+    return 0;
 }
 
 void QtView::GameWindow::refresh(){
@@ -139,16 +248,43 @@ void QtView::GameWindow::refresh(){
     }
 
         boardTabs->setCurrentIndex(static_cast<int>(current));
-}
-
-    std::size_t QtView::GameWindow::currentPlayerIndex(){
-    Core::Player& current = game.getCurrentPlayingPlayer();
-    std::vector<Core::Player>& players = game.getPlayers();
-    for(std::size_t i = 0; i < players.size(); ++i){
-        if(&players[i] == &current){
-            return i;
+QString objectives = "Objectifs communs :";
+    for(const Core::ObjectiveCard* objective : game.getCommonObjectives()){
+        if(objective != nullptr){
+            objectives += " " + objective->getName();
         }
     }
-    return 0;
+    if(players[current].hasSecretObjective()){
+        objectives += " | Objectif secret : " + players[current].getSecretObjective().getName();
+    }
+    objectivesLabel->setText(objectives);
+
+    handList->clear();
+    for(const Core::Card* card : players[current].getHand()){
+        handList->addItem(card->getName());
+    }
+
+    const Core::Card* shop[4] = {
+        game.getVisibleRessourceCard(0),
+        game.getVisibleRessourceCard(1),
+        game.getVisibleGoldenCard(0),
+        game.getVisibleGoldenCard(1)
+    };
+    for(int i = 0; i < 4; ++i){
+        shopButtons[i]->setText(shop[i] != nullptr ? "Prendre " + shop[i]->getName() : "Vide");
+        shopButtons[i]->setEnabled(shop[i] != nullptr);
+    }
 }
 
+void QtView::GameWindow::printMessage(const std::string& msg){
+    messageLabel->setText(QString::fromStdString(msg));
+}
+
+void QtView::GameWindow::clearScreen(){}
+void QtView::GameWindow::printHelp(){}
+void QtView::GameWindow::printHand(const Core::Player&){}
+void QtView::GameWindow::printBoard(const Core::Player&, const Utils::Vector2i*){}
+void QtView::GameWindow::showScore(const Core::Player&){}
+void QtView::GameWindow::printMarket(const Core::RessourceCard*, const Core::RessourceCard*, const Core::GoldenCard*, const Core::GoldenCard*){}
+void QtView::GameWindow::printCommonObjectives(const Core::ObjectiveCard*, const Core::ObjectiveCard*, const std::string&, const std::string&, const std::string&){}
+void QtView::GameWindow::printSecretObjective(const Core::ObjectiveCard&){}
