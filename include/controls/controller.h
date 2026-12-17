@@ -88,7 +88,7 @@ namespace Control {
 
     class ControllerWithAI : public Controller {
         public:
-            explicit ControllerWithAI(Game& game) : Controller(game) {};
+            explicit ControllerWithAI(Game& game, View::Viewer& viewer) : Controller(game, viewer) {};
             void initalSetupHook() override;
             void playHook(Request r) override;
             void drawHook(Request r) override;

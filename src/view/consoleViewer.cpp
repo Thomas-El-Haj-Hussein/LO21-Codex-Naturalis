@@ -86,11 +86,11 @@ void ConsolerInitializer::run(){
                 return;
             }
             game.addPlayer(Core::Player(name));
-            game.addPlayer(Core::Player("Tybon", false));
+            game.addPlayer(Core::Player("Tybor", false));
 
             std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
 
-            Control::ControllerWithAI controller(game);
+            Control::ControllerWithAI controller(game, ConsoleViewer::getInstance());
             controller.setupGame();
             Control::ConsoleInput ci(controller);
             return;
