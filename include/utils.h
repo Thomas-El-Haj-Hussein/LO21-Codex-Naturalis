@@ -60,6 +60,16 @@ namespace Utils {
         Tome
     };
 
+    const std::array<QString, 7> ressourceIconNames = {
+        "champignon.png",
+        "animal.png",
+        "insecte.png",
+        "vegetal.png",
+        "encrier.png",
+        "plume.png",
+        "manuscript.png"
+    };
+
     enum class SlotPosition {
         Center,
         TopLeft,
@@ -88,7 +98,7 @@ namespace Utils {
         QColor(186,225,255),
         QColor(230,222,255),
         QColor(186,255,201),
-        QColor(25,25,25)
+        QColor(120,120,60)
     };
 
     struct Request {

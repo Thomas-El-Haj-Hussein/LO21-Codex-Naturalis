@@ -15,8 +15,8 @@ void QtView::drawCard(QGraphicsScene* scene, const Core::Card& card, double x, d
     QtView::CardLayout* layout = new QtView::CardLayout(card,cardWidth,cardHeight,nullptr);
     layout->setPos(x,y);
     scene->addItem(layout);
-    QGraphicsSimpleTextItem* name = scene->addSimpleText(card.getName());
-    name->setPos(x + 5, y + 5);
+    //QGraphicsSimpleTextItem* name = scene->addSimpleText(card.getName());
+    //name->setPos(x + 5, y + 5);
 }
 
 namespace {
