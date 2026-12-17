@@ -7,10 +7,14 @@
 #include <QBrush>
 #include <map>
 #include <set>
+#include "qtViewer.h"
 
 
 void QtView::drawCard(QGraphicsScene* scene, const Core::Card& card, double x, double y){
-    scene->addRect(x, y, cardWidth, cardHeight, QPen(Qt::black), QBrush(Qt::white));
+    //scene->addRect(x, y, cardWidth, cardHeight, QPen(Qt::black), QBrush(Qt::white));
+    QtView::CardLayout* layout = new QtView::CardLayout(card,cardWidth,cardHeight,nullptr);
+    layout->setPos(x,y);
+    scene->addItem(layout);
     QGraphicsSimpleTextItem* name = scene->addSimpleText(card.getName());
     name->setPos(x + 5, y + 5);
 }

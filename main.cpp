@@ -12,6 +12,7 @@
 #include "qtGameWindow.h"
 #include <string>
 #include <iostream>
+#include <qtViewer.h>
 
 int main(int argc, char** argv){
 
@@ -29,7 +30,7 @@ int main(int argc, char** argv){
             return 0;
         }
     }
-    
+
     // QT
 
     QtView::PlayerSetupDialog dialog;

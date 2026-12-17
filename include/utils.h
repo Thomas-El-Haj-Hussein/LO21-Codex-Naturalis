@@ -1,5 +1,8 @@
 #pragma once
 #include <string>
+#include <QString>
+#include <array>
+#include <QColor>
 
 namespace Utils {
     /*! \struct Vector2i
@@ -72,11 +75,20 @@ namespace Utils {
         Goal
     };
 
+
     enum class Phase{
         ChoseObjectif,
         ChoseStarter,
         Playing,
         Drawing
+    };
+
+    const std::array<QColor, 5> domainColorCodes = {
+        QColor(255,179,186),
+        QColor(186,225,255),
+        QColor(230,222,255),
+        QColor(186,255,201),
+        QColor(25,25,25)
     };
 
     struct Request {

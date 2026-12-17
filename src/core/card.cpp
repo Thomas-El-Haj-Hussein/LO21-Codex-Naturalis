@@ -148,7 +148,7 @@ void Core::RessourceCard::Flip(){
     rectoVisible = !rectoVisible;
 }
 
-Face& Core::RessourceCard::getVisibleFace() {
+Face& Core::RessourceCard::getVisibleFace() const {
     auto& face = rectoVisible ? recto : verso;
     if (!face) {
         throw std::logic_error("Face visible non initialisée");

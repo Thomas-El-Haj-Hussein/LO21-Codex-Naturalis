@@ -55,6 +55,10 @@ namespace Core {
             virtual std::unique_ptr<Face> clone() const {
                 return std::make_unique<Face>(*this);
             }
+
+            bool hasBorder(Utils::SlotPosition position) const {
+                return this->getBorders().find(position) != this->getBorders().end();
+            }
     };
     /*! \class FaceWithCondition
         \author <Thomas El Haj Hussein>
