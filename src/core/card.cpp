@@ -292,12 +292,12 @@ void Pile::removeCardByName(QString name){
     }
 }
 
-RessourceCard RessourceCard::createBlankCard(Utils::Ressource r){
+RessourceCard RessourceCard::createBlankCard(Utils::Ressource r, const QString& name){
     Core::Face recto(0);
     Core::Face verso(0);
     recto.AddSlot(Utils::SlotPosition::Center,r);
     verso.AddSlot(Utils::SlotPosition::Center,r);
-    return RessourceCard("Blank",Domaine::None,recto,verso);
+    return RessourceCard(name,Domaine::None,recto,verso);
 }
 
 QJsonObject Pile::toJson() const{

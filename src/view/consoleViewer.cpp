@@ -19,7 +19,7 @@ using namespace View;
 int ConsolerInitializer::displayMainMenu(){
     while(true){
         std::cout << "1. Commencer une partie (en cours d'implementation)" << std::endl;
-        std::cout << "2. Commencer une partie contre l'ordinateur (pas implémenter)" << std::endl;
+        std::cout << "2. Commencer une partie contre l'ordinateur (en cours d'implementation)" << std::endl;
         std::cout << "3. Charger une partie (en cours d'implementation, remonter les bugs svp)" << std::endl;
         std::cout << "4. Quitter" << std::endl;
         int choice = 0;
@@ -74,6 +74,27 @@ void ConsolerInitializer::run(){
         Core::Game* game = Json::JsonHandler::getInstance()->ReadGame(QString::fromStdString(save_choice));
         Control::Controller controller(*game, ConsoleViewer::getInstance());
         Control::ConsoleInput ci(controller);
+    }
+
+    if(choice == 2){
+        Core::Game game;
+        int numberPlayer = 2;
+        while(true){
+            std::string name;
+            std::cout << "Nom du joueur > ";
+            if(!(std::cin >> name)){
+                return;
+            }
+            game.addPlayer(Core::Player(name));
+            game.addPlayer(Core::Player("Tybon", false));
+
+            std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+
+            Control::ControllerWithAI controller(game);
+            controller.setupGame();
+            Control::ConsoleInput ci(controller);
+            return;
+        }
     }
 
     if(choice != 1){

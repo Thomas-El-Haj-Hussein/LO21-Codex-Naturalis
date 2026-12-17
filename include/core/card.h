@@ -67,7 +67,7 @@ namespace Core {
 
             void SetupAutoVerso();
 
-            static RessourceCard createBlankCard(Utils::Ressource r);
+            static RessourceCard createBlankCard(Utils::Ressource r, const QString& name);
 
             bool isStarter() const {return name[0] == 'S' ? true : false;}
 

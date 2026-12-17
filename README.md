@@ -28,7 +28,7 @@ doxygen --version
 
 ```bash
 sudo apt update
-sudo apt install git cmake doxygen
+sudo apt install git cmake doxygen qt6-base-dev
 ```
 
 *(Note : si vous n'avez pas g++ installer également `build-essential`)
