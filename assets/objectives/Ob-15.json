@@ -1,0 +1,21 @@
+{
+    "name": "TEst",
+    "objective": {
+        "objects": [
+            {
+                "obj": 5,
+                "score": 1
+            },
+            {
+                "obj": 6,
+                "score": 1
+            },
+            {
+                "obj": 7,
+                "score": 1
+            }
+        ],
+        "score": 3
+    },
+    "type": "objective"
+}

@@ -359,7 +359,7 @@ Tools::CardGenerator::CardGenerator(){
                         
                         cout << "\nWhat is the type of objective card you want?";
                         cout << "\n1 | 2 points per pair of identical objects visible in the play area of the player.";
-                        cout << "\n2 | 3 points per set of 3 different objects visible in the play area of the player.";
+                        cout << "\n2 | 3 points per set of the 3 different objects visible in the play area of the player.";
                         cout << "\n3 | 2 points per set of 3 identical resources visible in the play area of the player.";
                         cout << "\n4 | 2 or 3 points per identical pattern in the play area of the player.";
                         cout << "\nType (in int) : ";
@@ -403,10 +403,17 @@ Tools::CardGenerator::CardGenerator(){
                         // Per set of 3 different objects
                         if (card_type == 2){
 
+                            // Creates the vector for the objective card
+                            std::vector<Core::ScoreConditionWithObject> objects = {
+                                Core::ScoreConditionWithObject(1, Utils::Ressource::Ink), // the individual scores are useless
+                                Core::ScoreConditionWithObject(1, Utils::Ressource::Feather),
+                                Core::ScoreConditionWithObject(1, Utils::Ressource::Tome)
+                            };
+                            
+
                             // Create the object card and the Json
-                            cout << "NOT IMPLEMENTED YET";
-                            //Core::ObjectiveCard new_card(QString::fromStdString(name),
-                            //                            Core::ScoreConditionWithMultipleObject(3,static_cast<Utils::Ressource>(object), 2));
+                            Core::ObjectiveCard new_card(QString::fromStdString(name), Core::ScoreConditionWithDifferentsObject(3,objects));
+                            Json::JsonHandler::getInstance()->WriteCard(new_card,QString::fromStdString(name),"objectives");
 
                         }
 

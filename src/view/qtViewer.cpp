@@ -17,6 +17,7 @@
 #include <QPainter>
 #include <QDir>
 #include <QGraphicsSimpleTextItem>
+#include <QGraphicsPixmapItem>
 
 
 QtView::BorderLayout::BorderLayout(Utils::Ressource ressource, Utils::SlotPosition position, int cardWidth, int cardHeight, QGraphicsItem *parent)
@@ -78,10 +79,12 @@ QtView::CardLayout::CardLayout(const Core::Card& c, int width, int height  ,QGra
 
             const Core::GoldenCard* _g = dynamic_cast<const Core::GoldenCard*>(&card);
             const Core::RessourceCard* _r = dynamic_cast<const Core::RessourceCard*>(&card);
+            const Core::ObjectiveCard* _o = dynamic_cast<const Core::ObjectiveCard*>(&card);
 
             if(_g){
                 // Maybe create Pixmap for every ressource in condition
             }
+
             if(_r){
                 bg->setBrush(Utils::domainColorCodes.at((int)_r->getDomaine()));
                 for(const auto& border : _r->getVisibleFace().getBorders()){
@@ -91,8 +94,50 @@ QtView::CardLayout::CardLayout(const Core::Card& c, int width, int height  ,QGra
                 score->setPos(width / 2 - score->boundingRect().width() / 2, height - score->boundingRect().height());
                 score->setScale(1.15);
             }
-            else{
+
+            if(_o){
                 bg->setBrush(Qt::white);
+
+                const Core::ScoreCondition& condition = _o->getScoreCondition();
+
+                // Gets the real condition of the card
+                const Core::ScoreConditionWithMultipleObject* multipleObjects = dynamic_cast<const Core::ScoreConditionWithMultipleObject*>(&condition);
+                const Core::ScoreConditionWithDifferentsObject* differentObjects = dynamic_cast<const Core::ScoreConditionWithDifferentsObject*>(&condition);
+                const Core::ScoreConditionWithPattern* pattern = dynamic_cast<const Core::ScoreConditionWithPattern*>(&condition);
+
+                // Drawing the card depending on the condition
+                if (multipleObjects){
+                    int quantity = multipleObjects->getNumber();
+                    int resource = static_cast<int>(multipleObjects->getObj());
+                    QGraphicsSimpleTextItem* conditionTexte = new QGraphicsSimpleTextItem(QString::number(quantity) + "x " + Utils::ressourceNames.at(resource), this);
+                    conditionTexte->setPos(
+                        (width - conditionTexte->boundingRect().width()) / 2.0,
+                        (height - conditionTexte->boundingRect().height()) / 2.0);
+                    conditionTexte->setScale(1);
+
+                }
+
+                if (differentObjects){
+                    // this card is unique in the game technically, that's why we don't need to use the Json of the card
+                    QGraphicsSimpleTextItem* conditionTexte = new QGraphicsSimpleTextItem("Plume\nEncrier\nManuscript", this);
+                    conditionTexte->setPos(
+                        (width - conditionTexte->boundingRect().width()) / 2.0,
+                        (height - conditionTexte->boundingRect().height()) / 2.0);
+                    conditionTexte->setScale(1);
+                    
+
+                }
+
+                if (pattern){
+                    // Not implemented yet
+                    
+
+                }
+
+                // Just drawing the score at the bottom of the card
+                QGraphicsSimpleTextItem* score = new QGraphicsSimpleTextItem(QString::number(_o->getScore()), this);
+                score->setPos(width / 2 - score->boundingRect().width() / 2, height - score->boundingRect().height());
+                score->setScale(1.15);
             }
             
         };

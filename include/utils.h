@@ -60,6 +60,17 @@ namespace Utils {
         Tome
     };
 
+    const std::array<QString, 8> ressourceNames = {
+        "Vide",
+        "Champignon",
+        "Animal",
+        "Insecte",
+        "Végétal",
+        "Encrier",
+        "Plume",
+        "Manuscript"
+    };
+
     const std::array<QString, 7> ressourceIconNames = {
         "champignon.png",
         "animal.png",
