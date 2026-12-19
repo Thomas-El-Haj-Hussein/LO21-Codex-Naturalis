@@ -129,7 +129,20 @@ QtView::CardLayout::CardLayout(const Core::Card& c, int width, int height  ,QGra
                 }
 
                 if (pattern){
-                    // Not implemented yet
+                    size_t widthRectangle = 30;
+                    size_t heightRectangle = 20;
+
+                    for (const auto& [position, domaine] : pattern->getPattern()) {
+                        int x = position.x;
+                        int y = position.y;
+                        
+                        auto* rectangle = new QGraphicsRectItem(0, 0, widthRectangle, heightRectangle, this);
+                        rectangle->setBrush(Utils::domainColorCodes.at(static_cast<size_t>(domaine)));
+                        rectangle->setPos(35 + x * 10,y * 10);
+
+
+                    }
+
                     
 
                 }

@@ -105,11 +105,11 @@ namespace Utils {
     };
 
     const std::array<QColor, 5> domainColorCodes = {
-        QColor(255,179,186),
-        QColor(186,225,255),
-        QColor(230,222,255),
-        QColor(186,255,201),
-        QColor(120,120,60)
+        QColor(230, 0, 0),     
+        QColor(0, 90, 255),    
+        QColor(155, 0, 220),   
+        QColor(0, 200, 55),    
+        QColor(255, 245, 150)
     };
 
     struct Request {
