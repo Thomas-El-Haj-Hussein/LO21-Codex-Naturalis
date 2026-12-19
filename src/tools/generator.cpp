@@ -487,9 +487,12 @@ Tools::CardGenerator::CardGenerator(){
                                 cout << "!! Invalid choice. Resource (in int) : ";
                             }
 
-                            cout << "\nWhat is the position compared to the first card? Position (x y) : ";
+                            cout << "\nWARNING : The position must have positive coordinates. What is the position compared to the first card? Position (x y) : ";
 
-                            while (!(cin >> position.x >> position.y)){
+                            while (!(cin >> position.x >> position.y)
+                                     || position.x < 0
+                                     || position.y < 0
+                                     || (position.x == 0 && position.y == 0)){
                                 // Invalid value
                                 cin.clear();
                                 cin.ignore(100000, '\n');
@@ -511,9 +514,12 @@ Tools::CardGenerator::CardGenerator(){
                                 cout << "!! Invalid choice. Resource (in int) : ";
                             }
 
-                            cout << "\nWhat is the position compared to the first card? Position (x y) : ";
+                            cout << "\nWARNING : The position must have positive coordinates. What is the position compared to the first card? Position (x y) : ";
 
-                            while (!(cin >> position.x >> position.y)){
+                            while (!(cin >> position.x >> position.y)
+                                     || position.x < 0
+                                     || position.y < 0
+                                     || (position.x == 0 && position.y == 0)){
                                 // Invalid value
                                 cin.clear();
                                 cin.ignore(100000, '\n');
