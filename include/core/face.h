@@ -78,6 +78,9 @@ namespace Core {
             void ModifyScoreCondition(T sc){scoreCondition = std::make_shared<T>(std::move(sc));}
             vector<Utils::Ressource> getRessourcesType();
             bool isPlayable(Board& board) override;
+            const map<Utils::Ressource, unsigned int>& getConditions() const {
+                return conditions;
+            }
 
             QJsonObject toJson() const override;
             static FaceWithCondition fromJson(const QJsonObject &json);
