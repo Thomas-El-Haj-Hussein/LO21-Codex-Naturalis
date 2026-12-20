@@ -56,7 +56,7 @@ namespace QtView {
             //on lui donne gamewindow comme viewer
             //et on donne a gamewindow ladresse du controller
             Control::Controller* controller = nullptr; 
-            QLabel* objectivesLabel; //affiche objectifs
+            CardRowView* objectivesView;
             QLabel* messageLabel; //affiche les messages du controller
             QListWidget* handList; //cartes main
             QSpinBox* xBox; //champs pour poser

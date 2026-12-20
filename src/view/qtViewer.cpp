@@ -18,6 +18,7 @@
 #include <QDir>
 #include <QGraphicsSimpleTextItem>
 #include <QGraphicsPixmapItem>
+#include <algorithm>
 
 
 QtView::BorderLayout::BorderLayout(Utils::Ressource ressource, Utils::SlotPosition position, int cardWidth, int cardHeight, QGraphicsItem *parent)
@@ -129,22 +130,35 @@ QtView::CardLayout::CardLayout(const Core::Card& c, int width, int height  ,QGra
                 }
 
                 if (pattern){
-                    size_t widthRectangle = 30;
-                    size_t heightRectangle = 20;
+                    const int miniWidth = 24;
+                    const int miniHeight = 16;
+                    const int stepX = 18;
+                    const int stepY = 11;
 
+                    int minX = 0, maxX = 0, minY = 0, maxY = 0;
+                    bool first = true;
                     for (const auto& [position, domaine] : pattern->getPattern()) {
-                        int x = position.x;
-                        int y = position.y;
-                        
-                        auto* rectangle = new QGraphicsRectItem(0, 0, widthRectangle, heightRectangle, this);
-                        rectangle->setBrush(Utils::domainColorCodes.at(static_cast<size_t>(domaine)));
-                        rectangle->setPos(35 + x * 10,y * 10);
-
-
+                        if (first) {
+                            minX = maxX = position.x;
+                            minY = maxY = position.y;
+                            first = false;
+                        }
+                        minX = std::min(minX, position.x);
+                        maxX = std::max(maxX, position.x);
+                        minY = std::min(minY, position.y);
+                        maxY = std::max(maxY, position.y);
                     }
 
-                    
+                    const int patternWidth = (maxX - minX) * stepX + miniWidth;
+                    const int patternHeight = (maxY - minY) * stepY + miniHeight;
+                    const int offsetX = (width - patternWidth) / 2;
+                    const int offsetY = (height - 16 - patternHeight) / 2;
 
+                    for (const auto& [position, domaine] : pattern->getPattern()) {
+                        auto* rectangle = new QGraphicsRectItem(0, 0, miniWidth, miniHeight, this);
+                        rectangle->setBrush(Utils::domainColorCodes.at(static_cast<size_t>(domaine)));
+                        rectangle->setPos(offsetX + (position.x - minX) * stepX, offsetY + (maxY - position.y) * stepY);
+                    }
                 }
 
                 // Just drawing the score at the bottom of the card
