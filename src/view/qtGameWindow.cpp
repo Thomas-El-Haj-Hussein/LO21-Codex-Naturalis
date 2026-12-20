@@ -51,6 +51,7 @@ void QtView::BoardView::refresh(){
         const double y = -entry.first.y * (cardHeight - cornerHeight);
         drawCard(scene, *entry.second, x, y);
     }
+    scene->setSceneRect(scene->itemsBoundingRect().adjusted(-cardWidth, -cardHeight, cardWidth, cardHeight));
 }
 
 void QtView::BoardView::drawFreeSlots(const std::map<Utils::Vector2i, Core::RessourceCard*>& cards){
