@@ -18,6 +18,8 @@
 #include <QDir>
 #include <QGraphicsSimpleTextItem>
 #include <QGraphicsPixmapItem>
+#include <QGraphicsTextItem>
+#include <face.h>
 
 
 QtView::BorderLayout::BorderLayout(Utils::Ressource ressource, Utils::SlotPosition position, int cardWidth, int cardHeight, QGraphicsItem *parent)
@@ -83,6 +85,37 @@ QtView::CardLayout::CardLayout(const Core::Card& c, int width, int height  ,QGra
 
             if(_g){
                 // Maybe create Pixmap for every ressource in condition
+                //auto conditions = _g->getVisibleFace().get; à faire, utiliser dynamic cast pour récupérer la face visible, puis récupérer les conditions à l'aide de getConditions, ensuite itérer et récupérer ressource et quantité
+                const auto* face = dynamic_cast<const Core::FaceWithCondition*>(&_g->getVisibleFace());
+                
+
+                if (face != nullptr){
+                    const auto conditions = face->getConditions();
+                    QGraphicsSimpleTextItem* conditionsText = new QGraphicsSimpleTextItem("", this);
+                    QString tempText = "";
+
+                        for (const auto& [resource, quantity] : conditions){
+                            tempText += QString::number(quantity);
+                            if (resource == Utils::Ressource::Champignon){
+                                tempText += QString("x Champignon\n");
+                            }
+                            if (resource == Utils::Ressource::Animal){
+                                tempText += QString("x Animal\n");
+                            }
+                            if (resource == Utils::Ressource::Insecte){
+                                tempText += QString("x Insecte\n");
+                            }
+                            if (resource == Utils::Ressource::Vegetal){
+                                tempText += QString("x Végétal\n");
+                            }
+                        }
+                        
+
+                        conditionsText->setText(tempText);
+                        conditionsText->setPos(width / 2 - conditionsText->boundingRect().width() / 2, height - 60);
+                        conditionsText->setScale(0.8);
+                }
+
             }
 
             if(_r){
@@ -90,9 +123,11 @@ QtView::CardLayout::CardLayout(const Core::Card& c, int width, int height  ,QGra
                 for(const auto& border : _r->getVisibleFace().getBorders()){
                     new BorderLayout(border.second, border.first, width, height, this);
                 }
-                QGraphicsSimpleTextItem* score = new QGraphicsSimpleTextItem(QString::number(_r->getVisibleFace().getScore()), this);
-                score->setPos(width / 2 - score->boundingRect().width() / 2, height - score->boundingRect().height());
-                score->setScale(1.15);
+                if (_r->getVisibleFace().getScore() != 0){
+                    QGraphicsSimpleTextItem* score = new QGraphicsSimpleTextItem(QString::number(_r->getVisibleFace().getScore()), this);
+                    score->setPos(width / 2 - score->boundingRect().width() / 2, 0);
+                    score->setScale(1.15);
+                }
             }
 
             if(_o){
@@ -147,9 +182,9 @@ QtView::CardLayout::CardLayout(const Core::Card& c, int width, int height  ,QGra
 
                 }
 
-                // Just drawing the score at the bottom of the card
+                // Just drawing the score at the top of the card
                 QGraphicsSimpleTextItem* score = new QGraphicsSimpleTextItem(QString::number(_o->getScore()), this);
-                score->setPos(width / 2 - score->boundingRect().width() / 2, height - score->boundingRect().height());
+                score->setPos(width / 2 - score->boundingRect().width() / 2, 0);
                 score->setScale(1.15);
             }
             
