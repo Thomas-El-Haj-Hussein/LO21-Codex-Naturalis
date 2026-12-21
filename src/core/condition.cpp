@@ -79,6 +79,28 @@ unsigned int ScoreConditionWithBorder::getScorePoints(Board& p){
     return score * total;
 }
 
+Utils::Domaine ScoreConditionWithPattern::getDominantDomaine() const {
+    if (pattern.empty()) {
+        return Utils::Domaine::None;
+    }
+    std::map<Utils::Domaine, unsigned int> counts; //dictionnaire des occurences des domaine dans le pattern
+    for (auto it = pattern.begin(); it != pattern.end(); ++it) {
+        ++counts[it->second];
+    }
+    Utils::Domaine dominant = pattern.begin()->second;
+    unsigned int maxCount = 0;
+
+    for (auto it = counts.begin(); it != counts.end(); ++it) {
+        if (it->second > maxCount) {
+            maxCount = it->second;
+            dominant = it->first;
+        }
+    }
+
+    return dominant;
+}
+
+
 void ScoreConditionWithPattern::AddElementToPattern(Utils::Domaine domaine, Utils::Vector2i relativePosition){
     /*
         TO DO :

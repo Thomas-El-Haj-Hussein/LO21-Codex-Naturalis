@@ -13,6 +13,10 @@
 #include <string>
 #include <iostream>
 
+#include <vector>
+#include <iostream>
+#include <memory>
+
 int main(int argc, char** argv){
 
     QApplication app(argc, argv);
@@ -29,7 +33,9 @@ int main(int argc, char** argv){
             return 0;
         }
     }
-    
+
+
+
     // QT
 
     QtView::PlayerSetupDialog dialog;

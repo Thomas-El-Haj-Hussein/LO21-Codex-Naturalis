@@ -117,6 +117,7 @@ namespace Core{
             std::shared_ptr<ScoreCondition> clone() const override {
                 return std::make_shared<ScoreConditionWithPattern>(*this);
             }
+            Utils::Domaine getDominantDomaine() const;
     };
 
     class ScoreConditionWithBorder : public ScoreCondition {

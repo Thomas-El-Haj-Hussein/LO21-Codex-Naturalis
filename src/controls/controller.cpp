@@ -332,6 +332,7 @@ void Control::ControllerWithAI::drawHook(Request r) {
     une de la colonne de gauche et une de la colonne de droite*/
 }
 
+
 void Control::Controller::inform(Request r){
     View::ConsoleViewer& viewer = View::ConsoleViewer::getInstance();
 
