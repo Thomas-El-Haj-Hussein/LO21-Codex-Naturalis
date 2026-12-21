@@ -9,6 +9,7 @@
 #include <map>
 #include <set>
 #include "qtViewer.h"
+#include <QInputDialog>
 
 
 void QtView::drawCard(QGraphicsScene* scene, const Core::Card& card, double x, double y){
@@ -213,10 +214,16 @@ QtView::GameWindow::GameWindow(Core::Game& g, QWidget* parent) : QMainWindow(par
     actions->addLayout(shopLayout);
     layout->addLayout(actions);
 
+    QHBoxLayout* bottomLayout = new QHBoxLayout();
     messageLabel = new QLabel();
-    layout->addWidget(messageLabel);
+    bottomLayout->addWidget(messageLabel, 1);
+    QPushButton* saveButton = new QPushButton("Sauvegarder");
+    bottomLayout->addWidget(saveButton);
+    layout->addLayout(bottomLayout);
 
     setCentralWidget(central);
+        connect(saveButton, &QPushButton::clicked, this, &GameWindow::save);
+
 
     connect(flipButton, &QPushButton::clicked, this, [this](){
         Utils::Request r;
@@ -274,6 +281,20 @@ void QtView::GameWindow::send(const Utils::Request& r){
     messageLabel->clear();
     controller->inform(r);
     refresh();
+}
+
+
+void QtView::GameWindow::save(){
+    bool ok = false;
+    QString name = QInputDialog::getText(this, "Sauvegarder", "Nom de la sauvegarde :", QLineEdit::Normal, "", &ok).trimmed();
+    if(!ok || name.isEmpty()){
+        return;
+    }
+    Utils::Request r;
+    r.type = Utils::ActionType::Save;
+    r.saveLocation = name.toStdString();
+    send(r);
+    messageLabel->setText("Partie sauvegardée sous le nom " + name);
 }
 
 

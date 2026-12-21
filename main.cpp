@@ -13,6 +13,7 @@
 #include <string>
 #include <iostream>
 #include <qtViewer.h>
+#include <memory>
 
 int main(int argc, char** argv){
 
@@ -33,16 +34,30 @@ int main(int argc, char** argv){
 
     // QT
 
-    QtView::PlayerSetupDialog dialog;
-    if(dialog.exec() != QDialog::Accepted){
+    QString choice = QtView::askGameToLoad();
+    if(choice.isEmpty()){
         return 0;
     }
 
-    Core::Game game;
-    QtView::addPlayersToGame(game, dialog.getNames());
-    QtView::GameWindow window(game);
-    Control::Controller controller(game, window);
-    controller.setupGame();
+    std::unique_ptr<Core::Game> game;
+    if(choice == "Nouvelle partie"){
+        QtView::PlayerSetupDialog dialog;
+        if(dialog.exec() != QDialog::Accepted){
+            return 0;
+        }
+        game = std::make_unique<Core::Game>();
+        QtView::addPlayersToGame(*game, dialog.getNames());
+    }
+    else{
+        game.reset(Json::JsonHandler::getInstance()->ReadGame(choice));
+    }
+
+    QtView::GameWindow window(*game);
+    Control::Controller controller(*game, window);
+    if(choice == "Nouvelle partie"){
+        controller.setupGame();
+    }
+    
     window.setController(&controller);
     window.show();
 

@@ -3,7 +3,11 @@
 #include <QVBoxLayout>
 #include <QDialogButtonBox>
 #include <set>
-
+#include <QApplication>
+#include <QDir>
+#include <QFileInfo>
+#include <QInputDialog>
+#include <QComboBox>
 
 void QtView::addPlayersToGame(Core::Game& game, const std::vector<std::string>& names){
     for(const std::string& name : names){
@@ -14,8 +18,38 @@ void QtView::addPlayersToGame(Core::Game& game, const std::vector<std::string>& 
     }
 }
 
+QString QtView::askGameToLoad(){
+    QDir dir(QApplication::applicationDirPath() + "/saves");
+    QStringList saves;
+    for(const QString& file : dir.entryList(QStringList() << "*.json")){
+        saves << QFileInfo(file).baseName();
+    }
+    if(saves.isEmpty()){
+        return "Nouvelle partie";
+    }
+
+    QStringList choices;
+    choices << "Nouvelle partie" << saves;
+    QInputDialog dialog;
+    dialog.setWindowTitle("Codex Naturalis");
+    dialog.setLabelText("Nouvelle partie ou reprendre une sauvegarde :");
+    dialog.setComboBoxItems(choices);
+    dialog.findChild<QComboBox*>()->setMinimumWidth(420);
+    QFont bigFont = dialog.font();
+    bigFont.setPointSize(12);
+    dialog.setFont(bigFont);
+    if(dialog.exec() != QDialog::Accepted){
+        return "";
+    }
+    return dialog.textValue();
+}
+
 QtView::PlayerSetupDialog::PlayerSetupDialog(QWidget* parent) : QDialog(parent){
     setWindowTitle("Nouvelle partie");
+    setMinimumSize(450, 320);
+    QFont bigFont = font();
+    bigFont.setPointSize(12);
+    setFont(bigFont);
 
     QVBoxLayout* layout = new QVBoxLayout(this);
 

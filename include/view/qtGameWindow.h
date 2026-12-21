@@ -63,6 +63,7 @@ namespace QtView {
             QSpinBox* yBox;
             QPushButton* shopButtons[4];
             void send(const Utils::Request& r);
+            void save();
             CardRowView* handView;
             CardRowView* shopView;
             QSpinBox* cardBox;
