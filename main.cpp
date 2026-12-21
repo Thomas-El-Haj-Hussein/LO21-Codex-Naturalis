@@ -1,6 +1,8 @@
 #include <QApplication>
 #include <QDebug>
 #include <QMainWindow>
+#include <QMessageBox>
+#include <memory>
 #include "card.h"
 #include "face.h"
 #include "json.h"
@@ -38,11 +40,31 @@ int main(int argc, char** argv){
         return 0;
     }
 
-    Core::Game game;
-    QtView::addPlayersToGame(game, dialog.getNames());
+    const bool loading = !dialog.getLoadedFilePath().isEmpty();
+    std::unique_ptr<Core::Game> gamePtr;
+    if(loading){
+        try{
+            gamePtr.reset(Json::JsonHandler::getInstance()->ReadGameFromFile(dialog.getLoadedFilePath()));
+        }
+        catch(...){
+            gamePtr.reset();
+        }
+        if(!gamePtr){
+            QMessageBox::critical(nullptr, "Erreur", "Impossible de charger la sauvegarde.");
+            return 1;
+        }
+    }
+    else{
+        gamePtr = std::make_unique<Core::Game>();
+        QtView::addPlayersToGame(*gamePtr, dialog.getNames());
+    }
+    Core::Game& game = *gamePtr;
+
     QtView::GameWindow window(game);
     Control::Controller controller(game, window);
-    controller.setupGame();
+    if(!loading){
+        controller.setupGame();
+    }
     window.setController(&controller);
     window.show();
 

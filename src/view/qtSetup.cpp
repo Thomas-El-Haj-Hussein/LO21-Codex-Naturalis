@@ -1,5 +1,6 @@
 #include "qtSetup.h"
 #include "player.h"
+#include <QFileDialog>
 #include <QVBoxLayout>
 #include <QDialogButtonBox>
 #include <set>
@@ -39,6 +40,24 @@ QtView::PlayerSetupDialog::PlayerSetupDialog(QWidget* parent) : QDialog(parent){
     QDialogButtonBox* buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel);
     okButton = buttons->button(QDialogButtonBox::Ok);
     layout->addWidget(buttons);
+
+    QPushButton* choseSave = new QPushButton("Charger une partie");
+
+    layout->addWidget(choseSave);
+
+    connect(choseSave, &QPushButton::clicked, [this](){
+        QString filePath = QFileDialog::getOpenFileName(
+        this,
+        tr("Choisir Sauvegarde"),
+        QString(),
+        tr("Fichier JSON (*.json);;All Files (*)")
+        );
+
+        if(filePath != ""){
+            loadedFilePath = filePath;
+            accept();
+        }
+    });
 
     connect(buttons, &QDialogButtonBox::accepted, this, &QDialog::accept);
     connect(buttons, &QDialogButtonBox::rejected, this, &QDialog::reject);

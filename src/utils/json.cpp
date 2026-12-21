@@ -112,3 +112,17 @@ Core::Game* Json::JsonHandler::ReadGame(const QString& location){
 
         return new Core::Game(Core::Game::fromJson(json));
 }
+
+Core::Game* Json::JsonHandler::ReadGameFromFile(const QString& path){
+    QFile file(path);
+    if(!file.open(QIODevice::ReadOnly)){
+        return nullptr;
+    }
+
+    const QJsonDocument document = QJsonDocument::fromJson(file.readAll());
+    if(!document.isObject()){
+        return nullptr;
+    }
+
+    return new Core::Game(Core::Game::fromJson(document.object()));
+}

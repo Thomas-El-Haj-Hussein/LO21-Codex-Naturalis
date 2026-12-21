@@ -2,6 +2,7 @@
 #include "player.h"
 #include <QVBoxLayout>
 #include <QHBoxLayout>
+#include <QInputDialog>
 #include <QGraphicsSimpleTextItem>
 #include <QPen>
 #include <QBrush>
@@ -182,8 +183,10 @@ QtView::GameWindow::GameWindow(Core::Game& g, QWidget* parent) : QMainWindow(par
     QVBoxLayout* drawLayout = new QVBoxLayout();
     QPushButton* drawRessource = new QPushButton("Piocher ressource");
     QPushButton* drawGolden = new QPushButton("Piocher dorée");
+    QPushButton* saveButton = new QPushButton("Sauvegarder");
     drawLayout->addWidget(drawRessource);
     drawLayout->addWidget(drawGolden);
+    drawLayout->addWidget(saveButton);
     actions->addLayout(drawLayout);
 
     QVBoxLayout* shopLayout = new QVBoxLayout();
@@ -234,6 +237,18 @@ QtView::GameWindow::GameWindow(Core::Game& g, QWidget* parent) : QMainWindow(par
         r.type = Utils::ActionType::DrawCard;
         r.drawFrom = Utils::CardType::Golden;
         r.drawSlot = 0;
+        send(r);
+    });
+
+    connect(saveButton, &QPushButton::clicked, this, [this](){
+        bool ok = false;
+        const QString name = QInputDialog::getText(this, "Sauvegarder", "Nom de la sauvegarde :", QLineEdit::Normal, QString(), &ok).trimmed();
+        if(!ok || name.isEmpty()){
+            return;
+        }
+        Utils::Request r;
+        r.type = Utils::ActionType::Save;
+        r.saveLocation = name.toStdString();
         send(r);
     });
 

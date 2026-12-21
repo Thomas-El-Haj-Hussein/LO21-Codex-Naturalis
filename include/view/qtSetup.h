@@ -21,10 +21,12 @@ namespace QtView {
             QFormLayout* namesLayout;
             QPushButton* okButton;
             std::vector<QLineEdit*> nameEdits;
+            QString loadedFilePath;
             void updateNameFields(int count);
             void validate();
         public:
             explicit PlayerSetupDialog(QWidget* parent = nullptr);
             std::vector<std::string> getNames() const;
+            QString getLoadedFilePath() const { return loadedFilePath; }
     };
 }

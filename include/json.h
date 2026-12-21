@@ -22,6 +22,8 @@ namespace Json {
             static void WriteCard(const Core::Card& c, const QString& name, const QString& pile);
             static Core::Card* ReadCard(const QString& name, const QString& pile);
             static Core::Game* ReadGame(const QString& location);
+            // Retourne nullptr si le fichier est illisible ou ne contient pas un objet JSON.
+            static Core::Game* ReadGameFromFile(const QString& path);
             static void WriteGame(const Core::Game& g, const string& location);
         };
 }
