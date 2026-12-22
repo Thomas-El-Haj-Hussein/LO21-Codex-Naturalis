@@ -15,6 +15,7 @@
 #include <string>
 #include <iostream>
 #include <qtViewer.h>
+#include <memory>
 
 int main(int argc, char** argv){
 
@@ -39,7 +40,6 @@ int main(int argc, char** argv){
     if(dialog.exec() != QDialog::Accepted){
         return 0;
     }
-
     const bool loading = !dialog.getLoadedFilePath().isEmpty();
     std::unique_ptr<Core::Game> gamePtr;
     if(loading){
@@ -65,6 +65,7 @@ int main(int argc, char** argv){
     if(!loading){
         controller.setupGame();
     }
+
     window.setController(&controller);
     window.show();
 

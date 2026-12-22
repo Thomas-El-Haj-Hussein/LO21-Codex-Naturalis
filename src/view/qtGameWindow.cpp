@@ -3,12 +3,14 @@
 #include <QVBoxLayout>
 #include <QHBoxLayout>
 #include <QInputDialog>
+#include <QScrollBar>
 #include <QGraphicsSimpleTextItem>
 #include <QPen>
 #include <QBrush>
 #include <map>
 #include <set>
 #include "qtViewer.h"
+#include <QInputDialog>
 
 
 void QtView::drawCard(QGraphicsScene* scene, const Core::Card& card, double x, double y){
@@ -51,6 +53,7 @@ void QtView::BoardView::refresh(){
         const double y = -entry.first.y * (cardHeight - cornerHeight);
         drawCard(scene, *entry.second, x, y);
     }
+    scene->setSceneRect(scene->itemsBoundingRect().adjusted(-cardWidth, -cardHeight, cardWidth, cardHeight));
 }
 
 void QtView::BoardView::drawFreeSlots(const std::map<Utils::Vector2i, Core::RessourceCard*>& cards){
@@ -102,7 +105,8 @@ QtView::CardRowView::CardRowView(QWidget* parent) : QGraphicsView(parent), scene
     setScene(scene);
     setAlignment(Qt::AlignLeft | Qt::AlignTop);
     scale(0.8, 0.8);
-    setFixedHeight(cardHeight * 0.8 + 45);
+    setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    setFixedHeight((cardHeight + 50) * 0.8 + 8 + horizontalScrollBar()->sizeHint().height());
 }
 
 void QtView::CardRowView::setCards(const std::vector<const Core::Card*>& cards, const std::vector<QString>& labels){
@@ -120,6 +124,7 @@ void QtView::CardRowView::setCards(const std::vector<const Core::Card*>& cards, 
         QGraphicsSimpleTextItem* label = scene->addSimpleText(labels[i]);
         label->setPos(x + (cardWidth - label->boundingRect().width()) / 2, cardHeight + 2);
     }
+    scene->setSceneRect(-5, -30, cards.size() * (cardWidth + 10) + 5, cardHeight + 50);
 }
 
 
@@ -132,13 +137,21 @@ QtView::GameWindow::GameWindow(Core::Game& g, QWidget* parent) : QMainWindow(par
 
     turnLabel = new QLabel();
     layout->addWidget(turnLabel);
-    objectivesLabel = new QLabel();
-    layout->addWidget(objectivesLabel);
+
 
     QHBoxLayout* row = new QHBoxLayout();
+    QVBoxLayout* leftLayout = new QVBoxLayout();
+    leftLayout->addWidget(new QLabel("Scores"));
     scoreList = new QListWidget();
-    scoreList->setMaximumWidth(200);
-    row->addWidget(scoreList);
+    scoreList->setMaximumHeight(120);
+    scoreList->setFixedWidth(3 * (cardWidth + 10) * 0.8 + 10);
+    leftLayout->addWidget(scoreList);
+    leftLayout->addWidget(new QLabel("Objectifs"));
+    objectivesView = new CardRowView();
+    objectivesView->setFixedWidth(3 * (cardWidth + 10) * 0.8 + 10);
+    leftLayout->addWidget(objectivesView);
+    leftLayout->addStretch();
+    row->addLayout(leftLayout);
 
     boardTabs = new QTabWidget();
     for(std::size_t i = 0; i < game.getPlayers().size(); ++i){
@@ -146,7 +159,7 @@ QtView::GameWindow::GameWindow(Core::Game& g, QWidget* parent) : QMainWindow(par
         boards.push_back(view);
         boardTabs->addTab(view, QString::fromStdString(game.getPlayers()[i].getName()));
     }
-    row->addWidget(boardTabs);
+    row->addWidget(boardTabs,1);
     layout->addLayout(row,1);
 
     QHBoxLayout* actions = new QHBoxLayout();
@@ -183,10 +196,8 @@ QtView::GameWindow::GameWindow(Core::Game& g, QWidget* parent) : QMainWindow(par
     QVBoxLayout* drawLayout = new QVBoxLayout();
     QPushButton* drawRessource = new QPushButton("Piocher ressource");
     QPushButton* drawGolden = new QPushButton("Piocher dorée");
-    QPushButton* saveButton = new QPushButton("Sauvegarder");
     drawLayout->addWidget(drawRessource);
     drawLayout->addWidget(drawGolden);
-    drawLayout->addWidget(saveButton);
     actions->addLayout(drawLayout);
 
     QVBoxLayout* shopLayout = new QVBoxLayout();
@@ -204,8 +215,12 @@ QtView::GameWindow::GameWindow(Core::Game& g, QWidget* parent) : QMainWindow(par
     actions->addLayout(shopLayout);
     layout->addLayout(actions);
 
+    QHBoxLayout* bottomLayout = new QHBoxLayout();
     messageLabel = new QLabel();
-    layout->addWidget(messageLabel);
+    bottomLayout->addWidget(messageLabel, 1);
+    QPushButton* saveButton = new QPushButton("Sauvegarder");
+    bottomLayout->addWidget(saveButton);
+    layout->addLayout(bottomLayout);
 
     setCentralWidget(central);
 
@@ -280,6 +295,20 @@ void QtView::GameWindow::send(const Utils::Request& r){
 }
 
 
+void QtView::GameWindow::save(){
+    bool ok = false;
+    QString name = QInputDialog::getText(this, "Sauvegarder", "Nom de la sauvegarde :", QLineEdit::Normal, "", &ok).trimmed();
+    if(!ok || name.isEmpty()){
+        return;
+    }
+    Utils::Request r;
+    r.type = Utils::ActionType::Save;
+    r.saveLocation = name.toStdString();
+    send(r);
+    messageLabel->setText("Partie sauvegardée sous le nom " + name);
+}
+
+
 void QtView::GameWindow::refresh(){
     const std::size_t current = currentPlayerIndex();
     std::vector<Core::Player>& players = game.getPlayers();
@@ -303,16 +332,17 @@ void QtView::GameWindow::refresh(){
     }
 
         boardTabs->setCurrentIndex(static_cast<int>(current));
-QString objectives = "Objectifs communs :";
+    std::vector<const Core::Card*> objectives;
+    std::vector<QString> objectiveLabels;
     for(const Core::ObjectiveCard* objective : game.getCommonObjectives()){
-        if(objective != nullptr){
-            objectives += " " + objective->getName();
-        }
+        objectives.push_back(objective);
+        objectiveLabels.push_back("Commun");
     }
     if(players[current].hasSecretObjective()){
-        objectives += " | Objectif secret : " + players[current].getSecretObjective().getName();
+        objectives.push_back(&players[current].getSecretObjective());
+        objectiveLabels.push_back("Secret");
     }
-    objectivesLabel->setText(objectives);
+    objectivesView->setCards(objectives, objectiveLabels);
 
     std::vector<const Core::Card*> hand;
     std::vector<QString> handLabels;

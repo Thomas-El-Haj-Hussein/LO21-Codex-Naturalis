@@ -12,7 +12,7 @@
 namespace QtView {
 
     void addPlayersToGame(Core::Game& game, const std::vector<std::string>& names);
-
+    
     class PlayerSetupDialog : public QDialog {
         private:
             QLabel* modeLabel; //enelve loption daccepter la creation de partie si pas valide

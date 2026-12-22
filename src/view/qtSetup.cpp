@@ -4,7 +4,11 @@
 #include <QVBoxLayout>
 #include <QDialogButtonBox>
 #include <set>
-
+#include <QApplication>
+#include <QDir>
+#include <QFileInfo>
+#include <QInputDialog>
+#include <QComboBox>
 
 void QtView::addPlayersToGame(Core::Game& game, const std::vector<std::string>& names){
     for(const std::string& name : names){
@@ -17,6 +21,10 @@ void QtView::addPlayersToGame(Core::Game& game, const std::vector<std::string>& 
 
 QtView::PlayerSetupDialog::PlayerSetupDialog(QWidget* parent) : QDialog(parent){
     setWindowTitle("Nouvelle partie");
+    setMinimumSize(450, 320);
+    QFont bigFont = font();
+    bigFont.setPointSize(12);
+    setFont(bigFont);
 
     QVBoxLayout* layout = new QVBoxLayout(this);
 
