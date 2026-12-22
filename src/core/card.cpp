@@ -139,8 +139,8 @@ void Core::RessourceCard::SetupAutoVerso(){
     else if(domaine == Utils::Domaine::Insecte){
         verso->AddSlot(Utils::SlotPosition::Center, Utils::Ressource::Insecte);
     }
-    else if(domaine == Utils::Domaine::Insecte){
-        verso->AddSlot(Utils::SlotPosition::Center, Utils::Ressource::Insecte);
+    else if(domaine == Utils::Domaine::Vegetal){
+        verso->AddSlot(Utils::SlotPosition::Center, Utils::Ressource::Vegetal);
     }
 }
 

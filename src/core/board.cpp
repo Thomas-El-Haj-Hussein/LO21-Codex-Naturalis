@@ -36,17 +36,22 @@ Card& Board::getCard(Utils::Vector2i pos){
     return *(cards[pos]);
 }
 
+void Shop::rebindPiles(Pile& r, Pile& g){
+    ressources = &r;
+    golden = &g;
+}
+
 void Shop::initializeMarket(){
     for(std::size_t slot = 0; slot < 2; ++slot){
-        if(cardsRessource[slot] || ressources.isEmpty()){
+        if(cardsRessource[slot] || ressources->isEmpty()){
             continue;
         }
 
-        if(dynamic_cast<RessourceCard*>(&ressources.ShowTopCard()) == nullptr){
+        if(dynamic_cast<RessourceCard*>(&ressources->ShowTopCard()) == nullptr){
             throw std::logic_error("La pile Ressource contient une carte de type inattendu.");
         }
 
-        std::unique_ptr<Card> card = ressources.PickCard();
+        std::unique_ptr<Card> card = ressources->PickCard();
         auto* resourceCard = dynamic_cast<RessourceCard*>(card.get());
         if(resourceCard == nullptr){
             throw std::logic_error("La pile Ressource contient une carte de type inattendu.");
@@ -56,15 +61,15 @@ void Shop::initializeMarket(){
     }
 
     for(std::size_t slot = 0; slot < 2; ++slot){
-        if(cardsGolden[slot] || golden.isEmpty()){
+        if(cardsGolden[slot] || golden->isEmpty()){
             continue;
         }
 
-        if(dynamic_cast<GoldenCard*>(&golden.ShowTopCard()) == nullptr){
+        if(dynamic_cast<GoldenCard*>(&golden->ShowTopCard()) == nullptr){
             throw std::logic_error("La pile Dorée contient une carte de type inattendu.");
         }
 
-        std::unique_ptr<Card> card = golden.PickCard();
+        std::unique_ptr<Card> card = golden->PickCard();
         auto* goldenCard = dynamic_cast<GoldenCard*>(card.get());
         if(goldenCard == nullptr){
             throw std::logic_error("La pile Dorée contient une carte de type inattendu.");

@@ -42,7 +42,9 @@ namespace Core {
                 players(p),
                 playingIndex(index),
                 turnNumber(turn)
-                {}
+                {
+                    shop.rebindPiles(ressourcePile, goldenPile);
+                }
 
             /**
              * Retourne les deux objectifs communs en lecture seule.

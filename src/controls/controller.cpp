@@ -281,10 +281,10 @@ void Control::ControllerWithAI::initalSetupHook() {
             Core::RessourceCard ressource4 = Core::RessourceCard::createBlankCard(Utils::Ressource::Vegetal, "ressource4");
             ressource4.Flip();
             (*it).addCardToHand(ressource4);
-            (*it).playCardToBoard(ressource1, {0, 0});
-            (*it).playCardToBoard(ressource2, {1, 0});
+            (*it).playCardToBoard(ressource1, {-2, 0});
+            (*it).playCardToBoard(ressource2, {0, 0});
             (*it).playCardToBoard(ressource3, {2, 0});
-            (*it).playCardToBoard(ressource4, {3, 0});
+            (*it).playCardToBoard(ressource4, {4, 0});
         }
         else{
         (*it).drawCardFromPile(basePile);
@@ -331,15 +331,15 @@ bool matchesCommonObjective (const Core::ScoreCondition* condition, Utils::Domai
 int domaineToColumn(Utils::Domaine domaine) {
     switch (domaine) {
         case Utils::Domaine::Champignon:   // Fo
-            return 0;
+            return -2;
         case Utils::Domaine::Animal:   // An 
-            return 1;
+            return 0;
         case Utils::Domaine::Insecte:  // In
             return 2;
         case Utils::Domaine::Vegetal:  // Ve
-            return 3;
-        default:
             return 4;
+        default:
+            return 8;
     }
 }
 

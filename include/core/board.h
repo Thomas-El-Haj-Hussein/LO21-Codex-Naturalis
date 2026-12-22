@@ -36,20 +36,27 @@ namespace Core {
         private:
             std::unique_ptr<RessourceCard> cardsRessource[2];
             std::unique_ptr<GoldenCard> cardsGolden[2];
-            Pile& ressources;
-            Pile& golden;
+            Pile* ressources;
+            Pile* golden;
         public:
             Shop(Pile& r,Pile& g)
                 : cardsRessource{nullptr, nullptr},
                   cardsGolden{nullptr, nullptr},
-                  ressources(r),
-                  golden(g) {}
+                  ressources(&r),
+                  golden(&g) {}
 
             Shop(Pile& r, Pile& g, RessourceCard& r1, RessourceCard& r2, GoldenCard& g1, GoldenCard& g2) :
                 cardsRessource{std::make_unique<RessourceCard>(r1), std::make_unique<RessourceCard>(r2)},
                 cardsGolden{std::make_unique<GoldenCard>(g1), std::make_unique<GoldenCard>(g2)},
-                ressources(r),
-                golden(g) {}
+                ressources(&r),
+                golden(&g) {}
+
+            /**
+             * Rattache le marché aux piles données, par exemple après un déplacement de Game.
+             * @param r Pile Ressource à utiliser pour remplir le marché.
+             * @param g Pile Dorée à utiliser pour remplir le marché.
+             */
+            void rebindPiles(Pile& r, Pile& g);
 
             /**
              * Remplit les emplacements vides depuis les piles associées.
