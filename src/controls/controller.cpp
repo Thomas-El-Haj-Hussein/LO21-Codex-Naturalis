@@ -180,8 +180,9 @@ void Control::Controller::playHook(Request r){
             else if(currentPlayer.getPhase() == Utils::Phase::ChoseStarter){
                 if(canPlaceCard(*selectedCard,currentPlayer,r.position,ConcretePlacementStarter())){
                     auto* ressourceCard = dynamic_cast<Core::RessourceCard*>(selectedCard);
-                    const unsigned int score = ressourceCard->getVisibleFace().getScore(currentPlayer.getBoard());
                     if(placeCard(*ressourceCard, currentPlayer, r.position)){
+                        auto& placedCard = dynamic_cast<Core::RessourceCard&>(currentPlayer.getBoard().getCard(r.position));
+                        const unsigned int score = placedCard.getVisibleFace().getScore(currentPlayer.getBoard());
                         currentPlayer.addScore(score);
                     }
                     currentPlayer.switchPhase(Utils::Phase::Playing);
@@ -195,8 +196,9 @@ void Control::Controller::playHook(Request r){
                 if(canPlaceCard(*selectedCard,currentPlayer,r.position,ConcretePlacementNeighbor())){
                     auto* ressourceCard = dynamic_cast<Core::RessourceCard*>(selectedCard);
                     if(ressourceCard->getVisibleFace().isPlayable(currentPlayer.getBoard())){
-                        const unsigned int score = ressourceCard->getVisibleFace().getScore(currentPlayer.getBoard());
                         if(placeCard(*ressourceCard, currentPlayer, r.position)){
+                            auto& placedCard = dynamic_cast<Core::RessourceCard&>(currentPlayer.getBoard().getCard(r.position));
+                            const unsigned int score = placedCard.getVisibleFace().getScore(currentPlayer.getBoard());
                             currentPlayer.addScore(score);
                             currentPlayer.switchPhase(Utils::Phase::Drawing);
                         }
