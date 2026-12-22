@@ -87,6 +87,8 @@ namespace Control {
     };
 
     class ControllerWithAI : public Controller {
+        private:
+            Utils::Vector2i findNextFreePos(const Core::Board& board, Utils::Domaine domaine) const;
         public:
             explicit ControllerWithAI(Game& game, View::Viewer& viewer) : Controller(game, viewer) {};
             void initalSetupHook() override;

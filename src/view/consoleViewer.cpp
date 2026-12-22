@@ -92,6 +92,9 @@ void ConsolerInitializer::run(){
 
             Control::ControllerWithAI controller(game, ConsoleViewer::getInstance());
             controller.setupGame();
+            if (game.getCurrentPlayingPlayer().isAI()) {
+                controller.playAITurn();
+            }
             Control::ConsoleInput ci(controller);
             return;
         }

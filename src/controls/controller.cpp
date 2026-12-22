@@ -6,6 +6,7 @@
 #include <memory>
 #include <stdexcept>
 #include <utility>
+#include <algorithm>
 #include "json.h"
 #include "input.h"
 
@@ -297,37 +298,231 @@ void Control::ControllerWithAI::initalSetupHook() {
     }
 }
 
-void Control::ControllerWithAI::playHook(Request r) {
-    if (game.getCurrentPlayingPlayer().isAI()){}
-    /*    à vérifier pour les 2 colonnes
+bool matchesCommonObjective (const Core::ScoreCondition* condition, Utils::Domaine goldenDomain, const std::vector<Utils::Ressource>& goldenObjects) {
 
-    * possède ressources demandées par la carte dorure
-        OUI : défausser carte dorure
-              ajouterles points de la carte
-              remplacer la carte prise
-        NON : passer
-    * carte dorure rapporte 5 points ou correspond à un des deux objectifs communs
+    if (!condition) {
+        return false;
+    }
 
-        correspond à objectif si
-            * possède les objets indiqués
-            * couleur majoritaire de l'objectif
+    //objectif avec pattern
+    if (const auto* pat = dynamic_cast<const Core::ScoreConditionWithPattern*>(condition)) {
+        return !pat->getPattern().empty() && goldenDomain == pat->getDominantDomaine();
+    }
 
-        OUI : prendre carte
-              retourner carte
-              ajouter aux ressources dans la colonne correspondant à sa couleur
-              remplacer la carte prise
-        NON : passer
-    * else
-              prendre carte ressource
-              retourner carte ressource
-              aujouter aux ressources dans la colonne correspondant à sa couleur
-              remplacer la carte prise  */
-    else
-        Controller::playHook(r);
+    //objectif avec objet
+    //plusieurs objets différents
+    else if (const auto* diff = dynamic_cast<const Core::ScoreConditionWithDifferentsObject*>(condition)) {
+        const auto& objs = diff->getObjects();
+        for (unsigned int i = 0; i < objs.size(); i++) {
+            if (std::count(goldenObjects.begin(), goldenObjects.end(), objs[i].getObj()) > 0) {
+                return true;
+            }
+        }
+    }
+
+    //un seul type d'objet
+    else if (const auto* objCond = dynamic_cast<const Core::ScoreConditionWithObject*>(condition)) {
+        return std::count(goldenObjects.begin(), goldenObjects.end(), objCond->getObj()) > 0;
+    }
+
+    return false;
 }
-void Control::ControllerWithAI::drawHook(Request r) {
-    /* pioche deux cartes dans le shop
-    une de la colonne de gauche et une de la colonne de droite*/
+
+int domaineToColumn(Utils::Domaine domaine) {
+    switch (domaine) {
+        case Utils::Domaine::Champignon:   // Fo
+            return 0;
+        case Utils::Domaine::Animal:   // An 
+            return 1;
+        case Utils::Domaine::Insecte:  // In
+            return 2;
+        case Utils::Domaine::Vegetal:  // Ve
+            return 3;
+        default:
+            return 4;
+    }
+}
+
+Utils::Vector2i Control::ControllerWithAI::findNextFreePos(const Core::Board& board, Utils::Domaine domaine) const {
+    const int col = domaineToColumn(domaine);
+
+    int y = 0;
+    while (board.doesCardExist({col, y})) {
+        y += 1; 
+    }
+
+    return Utils::Vector2i{col, y};
+}
+
+void Control::ControllerWithAI::playHook(Request r) {
+    Core::Player& currentPlayer = game.getCurrentPlayingPlayer();
+
+    if (!currentPlayer.isAI()) {
+        Controller::playHook(r);
+        return;
+    }
+
+    std::cout << "[AI] player=" << currentPlayer.getName()
+              << " isAI=" << currentPlayer.isAI()
+              << " phase=" << static_cast<int>(currentPlayer.getPhase()) << "\n";
+
+    const auto objectives = game.getCommonObjectives();
+
+    for (unsigned int col = 0; col < 2; col++) {
+        const Core::RessourceCard* ressource = game.getVisibleRessourceCard(col);
+        const Core::RessourceCard* golden = game.getVisibleGoldenCard(col);
+
+        std::cout << "[AI][col " << col << "] "
+                  << "ressource=" << (ressource ? ressource->getName().toStdString() : "NULL")
+                  << " | golden=" << (golden ? golden->getName().toStdString() : "NULL") << "\n";
+
+        Request drawReq;
+        drawReq.type = Control::ActionType::DrawCard;
+        drawReq.drawSlot = static_cast<int>(col + 1);
+
+        bool giveFivePoints = false;
+        bool matchesObjectives = false;
+        bool playable = false;
+        unsigned int goldenScore = 0;
+
+        if (golden != nullptr) {
+            auto& visibleFace = golden->getVisibleFace();
+            playable = visibleFace.isPlayable(currentPlayer.getBoard());
+            goldenScore = visibleFace.getScore(currentPlayer.getBoard());
+            giveFivePoints = (goldenScore == 5);
+
+            std::cout << "[AI][col " << col << "] golden check: "
+                      << "isPlayable=" << playable
+                      << " score=" << goldenScore
+                      << " giveFive=" << giveFivePoints << "\n";
+
+            if (auto* condFace = dynamic_cast<Core::FaceWithCondition*>(&visibleFace)) {
+                for (unsigned int i = 0; i < 2; i++) {
+                    if (objectives[i] && matchesCommonObjective(
+                            &objectives[i]->getScoreCondition(),
+                            golden->getDomaine(),
+                            condFace->getRessourcesType())) {
+                        matchesObjectives = true;
+                        break;
+                    }
+                }
+            }
+        }
+
+        // 1. Dorure jouable : ajout du score + retrait du marché
+        if (golden && playable) {
+            currentPlayer.addScore(goldenScore);
+
+            std::cout << "[AI][col " << col << "] -> DORURE JOUEE (+" << goldenScore
+                      << " pts, total=" << currentPlayer.getScore() << ")\n";
+
+            currentPlayer.switchPhase(Utils::Phase::Drawing);
+            drawReq.drawFrom = Utils::CardType::Golden;
+            this->inform(drawReq);
+            continue;
+        }
+
+        // 2. Dorure 5 pts ou objectif commun : mise en main -> Flip -> pose -> retrait du marché
+        if (golden && (giveFivePoints || matchesObjectives)) {
+            std::unique_ptr<Core::RessourceCard> goldenCopy(golden->clone());
+            goldenCopy->Flip();
+            const Utils::Vector2i pos = findNextFreePos(currentPlayer.getBoard(), goldenCopy->getDomaine());
+
+            currentPlayer.addCardToHand(*goldenCopy);
+            currentPlayer.switchPhase(Utils::Phase::Playing);
+            const bool placed = currentPlayer.playCardToBoard(*goldenCopy, pos);
+
+            std::cout << "[AI][col " << col << "] -> DORURE POSEE en ("
+                      << pos.x << "," << pos.y << ") ok=" << placed << "\n";
+
+            currentPlayer.switchPhase(Utils::Phase::Drawing);
+            drawReq.drawFrom = Utils::CardType::Golden;
+            this->inform(drawReq);
+            continue;
+        }
+
+        // 3. Carte ressource : clonage avant pioche -> mise en main -> Flip -> pose -> retrait du marché
+        if (ressource) {
+            std::unique_ptr<Core::RessourceCard> ressourceCopy(ressource->clone());
+            ressourceCopy->Flip();
+            const Utils::Vector2i pos = findNextFreePos(currentPlayer.getBoard(), ressourceCopy->getDomaine());
+
+            currentPlayer.addCardToHand(*ressourceCopy);
+            currentPlayer.switchPhase(Utils::Phase::Playing);
+            const bool placed = currentPlayer.playCardToBoard(*ressourceCopy, pos);
+
+            std::cout << "[AI][col " << col << "] -> RESSOURCE POSEE en ("
+                      << pos.x << "," << pos.y << ") ok=" << placed << "\n";
+
+            currentPlayer.switchPhase(Utils::Phase::Drawing);
+            drawReq.drawFrom = Utils::CardType::Ressource;
+            this->inform(drawReq);
+            continue;
+        }
+    }
+
+    currentPlayer.switchPhase(Utils::Phase::Playing);
+    game.nextTurn();
+}
+
+
+void Control::ControllerWithAI::drawHook(Request r){
+    Core::Player& currentPlayer = game.getCurrentPlayingPlayer();
+
+    if (!currentPlayer.isAI()) {
+        Controller::drawHook(r);
+        if (game.getCurrentPlayingPlayer().isAI()) {
+            playAITurn();
+        }
+        return;
+    }
+
+    else {
+        if (game.getCurrentPlayingPlayer().getPhase() != Phase::Drawing) {
+                return;
+            }
+
+        View::Viewer& viewer = this->viewer;
+        bool drawSucceeded = false;
+        
+        if (r.drawSlot >= 1 && r.drawSlot <= 2 && r.drawFrom == Utils::CardType::Ressource) {
+            // Prendre une carte Ressource du marché.
+            drawSucceeded = game.takeMarketRessourceCard(static_cast<std::size_t>(r.drawSlot - 1));
+            }
+
+        else if (r.drawSlot >= 1 && r.drawSlot <= 2 && r.drawFrom == Utils::CardType::Golden) {
+            // Prendre une carte Dorée du marché.
+            drawSucceeded = game.takeMarketGoldenCard(static_cast<std::size_t>(r.drawSlot - 1));
+            }
+
+        if (drawSucceeded) {
+            if (currentPlayer.getHandCount() > 0) {
+                const unsigned int lastIndex = currentPlayer.getHandCount();
+                if (Core::Card* drawn = currentPlayer.getCardAtIndex(lastIndex)) {
+                    currentPlayer.removeCardFromHand(drawn->getName().toStdString());
+                }
+            }
+            currentPlayer.switchPhase(Utils::Phase::Playing);
+        }
+        
+        else {
+            viewer.printMessage("La pioche IA a échouée.");
+        }
+    }
+}
+
+void Control::ControllerWithAI::playAITurn() {
+    Core::Player& aiPlayer = game.getCurrentPlayingPlayer();
+    if (!aiPlayer.isAI()) {
+        return;
+    }
+    // L'IA démarre toujours son tour par l'analyse des 2 colonnes (phase Playing).
+    // C'est playHook() qui passera ensuite en phase Drawing avec le bon drawSlot (1 ou 2).
+    aiPlayer.switchPhase(Utils::Phase::Playing);
+
+    Request r{};
+    r.type = Control::ActionType::PlayCard;
+    this->inform(r);
 }
 
 void Control::Controller::inform(Request r){

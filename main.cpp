@@ -61,7 +61,7 @@ int main(int argc, char** argv){
     Core::Game& game = *gamePtr;
 
     QtView::GameWindow window(game);
-    Control::Controller controller(game, window);
+    Control::ControllerWithAI controller(game, window);
     if(!loading){
         controller.setupGame();
     }

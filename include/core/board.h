@@ -23,7 +23,7 @@ namespace Core {
             Board() : cards(map<Utils::Vector2i, RessourceCard*>()) {}
             void addCard(Utils::Vector2i pos, RessourceCard& card);
             void addObjectiveCard(ObjectiveCard& card);
-            bool doesCardExist(Utils::Vector2i pos);
+            bool doesCardExist(Utils::Vector2i pos) const;
             Card& getCard(Utils::Vector2i pos);
             map<Utils::Vector2i, RessourceCard*>& getCards(){return cards;}
             unsigned int getRessourceCount(Utils::Ressource ressource);
