@@ -72,7 +72,7 @@ namespace Core {
             bool isStarter() const {return name[0] == 'S' ? true : false;}
 
             void Flip();
-            Face& getVisibleFace();
+            Face& getVisibleFace() const;
 
             RessourceCard* clone() const override {return new RessourceCard(*this);}
 

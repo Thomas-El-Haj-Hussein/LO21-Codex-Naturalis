@@ -27,7 +27,7 @@ void Board::addObjectiveCard(ObjectiveCard& card){
     secretObjective = &card;
 }
 
-bool Board::doesCardExist(Utils::Vector2i pos){
+bool Board::doesCardExist(Utils::Vector2i pos) const {
     const auto it = cards.find(pos);
     return it != cards.end() && it->second != nullptr;
 }
