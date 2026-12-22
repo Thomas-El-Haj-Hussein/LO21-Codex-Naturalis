@@ -348,7 +348,7 @@ Utils::Vector2i Control::ControllerWithAI::findNextFreePos(const Core::Board& bo
 
     int y = 0;
     while (board.doesCardExist({col, y})) {
-        y += 1; 
+        y += 2; 
     }
 
     return Utils::Vector2i{col, y};
